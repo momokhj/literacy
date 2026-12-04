@@ -1,0 +1,426 @@
+@import "tailwindcss";
+
+:root,
+[data-contrast="default"] {
+  --bg-canvas: #f5f3ec;
+  --bg-page: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f7f5ef;
+  --bg-sage: #edf3ee;
+  --bg-yellow: #fbf4d8;
+  --text-primary: #1a1e1a;
+  --text-secondary: #4e564e;
+  --text-muted: #677067;
+  --accent: #396649;
+  --accent-hover: #2b5038;
+  --accent-fg: #ffffff;
+  --accent-soft: #e6f0e8;
+  --border: #dedbd2;
+  --border-strong: #b8c2b9;
+  --spine: #d4d0c5;
+  --highlight-bg: #fce99f;
+  --highlight-fg: #1a1e1a;
+  --highlight-color: #275838;
+  --sentence-active-bg: #fbf4d8;
+  --sentence-active-border: #cfa02c;
+  --focus-ring: #275838;
+  --correct-bg: #eaf5ed;
+  --correct-fg: #185730;
+  --correct-border: #2e7d47;
+  --wrong-bg: #fdf1ec;
+  --wrong-fg: #9a3412;
+  --wrong-border: #c2410c;
+  --grade-circle: #d95045;
+  --grade-check: #3e7c52;
+  --page-shadow: 0 2px 14px rgba(26, 36, 26, 0.06);
+  --border-width: 1px;
+}
+
+[data-contrast="hc1"] {
+  --bg-canvas: #ffffff;
+  --bg-page: #ffffff;
+  --bg-surface: #ffffff;
+  --bg-subtle: #f4f4f4;
+  --bg-sage: #ffffff;
+  --bg-yellow: #ffffff;
+  --text-primary: #000000;
+  --text-secondary: #000000;
+  --text-muted: #1a1a1a;
+  --accent: #000000;
+  --accent-hover: #222222;
+  --accent-fg: #ffffff;
+  --accent-soft: #eeeeee;
+  --border: #000000;
+  --border-strong: #000000;
+  --spine: #000000;
+  --highlight-bg: #ffe600;
+  --highlight-fg: #000000;
+  --highlight-color: #000000;
+  --sentence-active-bg: #ffe600;
+  --sentence-active-border: #000000;
+  --focus-ring: #0033cc;
+  --correct-bg: #ffffff;
+  --correct-fg: #000000;
+  --correct-border: #000000;
+  --wrong-bg: #ffffff;
+  --wrong-fg: #000000;
+  --wrong-border: #000000;
+  --grade-circle: #c8281e;
+  --grade-check: #1b6b38;
+  --page-shadow: none;
+  --border-width: 2px;
+}
+
+[data-contrast="hc2"] {
+  --bg-canvas: #000000;
+  --bg-page: #000000;
+  --bg-surface: #000000;
+  --bg-subtle: #141414;
+  --bg-sage: #000000;
+  --bg-yellow: #161616;
+  --text-primary: #ffffff;
+  --text-secondary: #ffffff;
+  --text-muted: #e6e6e6;
+  --accent: #ffffff;
+  --accent-hover: #dddddd;
+  --accent-fg: #000000;
+  --accent-soft: #1f1f1f;
+  --border: #ffffff;
+  --border-strong: #ffffff;
+  --spine: #ffffff;
+  --highlight-bg: #ffffff;
+  --highlight-fg: #000000;
+  --highlight-color: #ffffff;
+  --sentence-active-bg: #242424;
+  --sentence-active-border: #ffffff;
+  --focus-ring: #ffff00;
+  --correct-bg: #000000;
+  --correct-fg: #ffffff;
+  --correct-border: #ffffff;
+  --wrong-bg: #000000;
+  --wrong-fg: #ffffff;
+  --wrong-border: #ffffff;
+  --grade-circle: #ff6e63;
+  --grade-check: #6ee798;
+  --page-shadow: none;
+  --border-width: 2px;
+}
+
+[data-contrast="hc3"] {
+  --bg-canvas: #000000;
+  --bg-page: #000000;
+  --bg-surface: #000000;
+  --bg-subtle: #141414;
+  --bg-sage: #000000;
+  --bg-yellow: #161600;
+  --text-primary: #ffff00;
+  --text-secondary: #ffff00;
+  --text-muted: #fff48f;
+  --accent: #ffff00;
+  --accent-hover: #e5e500;
+  --accent-fg: #000000;
+  --accent-soft: #1f1f00;
+  --border: #ffff00;
+  --border-strong: #ffff00;
+  --spine: #ffff00;
+  --highlight-bg: #ffff00;
+  --highlight-fg: #000000;
+  --highlight-color: #ffff00;
+  --sentence-active-bg: #262600;
+  --sentence-active-border: #ffff00;
+  --focus-ring: #ffffff;
+  --correct-bg: #000000;
+  --correct-fg: #ffff00;
+  --correct-border: #ffff00;
+  --wrong-bg: #000000;
+  --wrong-fg: #ffff00;
+  --wrong-border: #ffff00;
+  --grade-circle: #ff8066;
+  --grade-check: #7af29f;
+  --page-shadow: none;
+  --border-width: 2px;
+}
+
+:root {
+  --font-ui: 'Noto Sans KR', -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-learning: 'Noto Sans KR', sans-serif;
+}
+
+[data-font="gothic"] {
+  --font-learning: 'Noto Sans KR', sans-serif;
+}
+
+[data-font="batang"] {
+  --font-learning: 'Noto Serif KR', serif;
+}
+
+[data-font="rounded"] {
+  --font-learning: 'Gowun Dodum', 'Noto Sans KR', sans-serif;
+}
+
+[data-font="handwriting"] {
+  --font-learning: 'Gaegu', 'Noto Sans KR', cursive, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-ui);
+  margin: 0;
+  padding: 0;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+.font-learning {
+  font-family: var(--font-learning);
+}
+
+/* Clear keyboard focus indicator */
+*:focus-visible {
+  outline: 3px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: absolute;
+  top: -100px;
+  left: 16px;
+  z-index: 100;
+  padding: 10px 18px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-weight: 700;
+  border-radius: 8px;
+  text-decoration: none;
+}
+
+.skip-link:focus {
+  top: 12px;
+}
+
+[data-contrast="hc2"] body,
+[data-contrast="hc3"] body {
+  letter-spacing: 0.01em;
+}
+
+/* Minimalist Workbook Surfaces */
+.cd-surface {
+  background-color: var(--bg-surface);
+  border: var(--border-width) solid var(--border);
+}
+
+.cd-subtle {
+  background-color: var(--bg-subtle);
+  border: var(--border-width) solid var(--border);
+}
+
+.cd-page {
+  background-color: var(--bg-page);
+  border: var(--border-width) solid var(--border);
+  box-shadow: var(--page-shadow);
+}
+
+.cd-btn-primary {
+  background-color: var(--accent);
+  color: var(--accent-fg);
+  border: 1.5px solid var(--accent);
+}
+
+.cd-btn-primary:hover:not(:disabled) {
+  background-color: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.cd-btn-secondary {
+  background-color: var(--bg-surface);
+  color: var(--text-primary);
+  border: 1.5px solid var(--border-strong);
+}
+
+.cd-btn-secondary:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+}
+
+.cd-btn-ghost {
+  background-color: transparent;
+  color: var(--text-primary);
+  border: 1.5px solid transparent;
+}
+
+.cd-btn-ghost:hover:not(:disabled) {
+  background-color: var(--bg-subtle);
+  border-color: var(--border);
+}
+
+/* Hand-drawn red colored-pencil circle & green check draw-once animations */
+@keyframes drawGradeCircle {
+  0% {
+    stroke-dashoffset: 320;
+    opacity: 0.4;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+@keyframes drawGradeCheck {
+  0% {
+    stroke-dashoffset: 120;
+    opacity: 0.4;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 1;
+  }
+}
+
+.grade-circle-animate {
+  stroke-dasharray: 320;
+  stroke-dashoffset: 0;
+  animation: drawGradeCircle 0.52s cubic-bezier(0.22, 0.85, 0.32, 1) 1 forwards;
+}
+
+.grade-check-animate {
+  stroke-dasharray: 120;
+  stroke-dashoffset: 0;
+  animation: drawGradeCheck 0.42s cubic-bezier(0.22, 0.85, 0.32, 1) 1 forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .grade-circle-animate,
+  .grade-check-animate {
+    animation: none !important;
+    stroke-dasharray: none !important;
+    stroke-dashoffset: 0 !important;
+  }
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+  }
+}
+
+/* =========================================================
+   Dedicated A4 Portrait 2-Page Print CSS (210mm x 297mm)
+   Margins: 12mm all around -> Printable area: 186mm x 273mm
+   ========================================================= */
+.a4-preview-sheet {
+  width: 210mm;
+  min-height: 297mm;
+  padding: 12mm;
+  box-sizing: border-box;
+  background-color: #ffffff;
+  color: #000000;
+  border: 1px solid #d4d2c9;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+}
+
+.a4-printable-inner {
+  width: 100%;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+@page {
+  size: A4 portrait;
+  margin: 12mm;
+}
+
+@media print {
+  html,
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+    width: auto !important;
+    height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-root {
+    display: block !important;
+    position: static !important;
+    inset: auto !important;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+  }
+
+  .print-pages-stack {
+    display: block !important;
+    gap: 0 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    transform: none !important;
+  }
+
+  .a4-preview-sheet {
+    width: 186mm !important;
+    min-height: 272mm !important;
+    height: auto !important;
+    padding: 0 !important;
+    margin: 0 auto !important;
+    border: none !important;
+    box-shadow: none !important;
+    border-radius: 0 !important;
+    transform: none !important;
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  .a4-preview-sheet.a4-enlarged-sheet {
+    min-height: auto !important;
+  }
+
+  .print-page-break-after {
+    break-after: page;
+    page-break-after: always;
+  }
+
+  .print-avoid-break {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+
+  .print-grayscale,
+  .print-grayscale * {
+    filter: grayscale(100%) !important;
+    color: #000000 !important;
+  }
+
+  .print-grayscale img {
+    filter: grayscale(100%) contrast(112%) !important;
+  }
+}

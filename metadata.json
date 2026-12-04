@@ -1,0 +1,8 @@
+{
+  "name": "차독- 차근차근 독해",
+  "description": "특수교육 대상 학생을 위한 맞춤형 기초 문해력·독해 학습 및 A4 학습지 인쇄 웹앱",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
