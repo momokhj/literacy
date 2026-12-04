@@ -8,7 +8,7 @@ interface ChadokLogoProps {
 }
 
 /**
- * Minimalist open-book + small sprout mark for 차독 (차근차근 독해)
+ * Minimalist open-book + small sprout mark for 천천히 문해력
  */
 export const ChadokLogo: React.FC<ChadokLogoProps> = ({
   size = 32,
@@ -31,7 +31,7 @@ export const ChadokLogo: React.FC<ChadokLogoProps> = ({
       className={className}
       aria-hidden={decorative ? 'true' : undefined}
       role={decorative ? undefined : 'img'}
-      aria-label={decorative ? undefined : '차독 펼쳐진 책과 새싹 로고'}
+      aria-label={decorative ? undefined : '천천히 문해력 펼쳐진 책과 새싹 로고'}
     >
       {/* Sprout rising gently from the book spine */}
       <path

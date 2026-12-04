@@ -49,8 +49,13 @@ export const PrintWorksheetModal: React.FC<PrintWorksheetModalProps> = ({
   );
 
   const questionPageCount = useMemo(
-    () => paginatePrintableQuestions(resolved.questions, options.scaleMode === 'enlarged').length,
-    [resolved.questions, options.scaleMode]
+    () =>
+      paginatePrintableQuestions(
+        resolved.questions,
+        options.scaleMode === 'enlarged',
+        settings
+      ).length,
+    [resolved.questions, options.scaleMode, settings]
   );
 
   if (!isOpen) return null;
@@ -75,9 +80,10 @@ export const PrintWorksheetModal: React.FC<PrintWorksheetModalProps> = ({
                 {resolved.questions.length}문항)
               </h2>
               <p className="text-xs sm:text-sm" style={{ color: 'var(--text-secondary)' }}>
-                교사 맞춤 설정({resolved.effectiveRule.choiceCount}지선다 ·{' '}
+                A4 세로 · 상하좌우 12mm 안전 여백 · 교사 맞춤 설정(
+                {resolved.effectiveRule.choiceCount}지선다 ·{' '}
                 {resolved.effectiveRule.optionOrder === 'random' ? '무작위 순서' : '기본 순서'})이
-                그대로 반영되어 총 {totalStudentPages}장의 A4 세로 학습지로 출력됩니다.
+                반영되어 총 {totalStudentPages}장의 학습지로 출력됩니다.
               </p>
             </div>
 
@@ -226,12 +232,13 @@ export const PrintWorksheetModal: React.FC<PrintWorksheetModalProps> = ({
       </div>
 
       {/* A4 Sheet Preview Area */}
-      <div className="py-6 px-3 sm:px-6 overflow-x-auto print:p-0 print:overflow-visible">
+      <div className="print-scroll-wrapper py-6 px-3 sm:px-6 overflow-x-auto">
         <div
-          className="mx-auto print:m-0"
-          style={{
-            maxWidth: previewFilter === 'spread' ? '445mm' : '220mm',
-          }}
+          className={`mx-auto print-container ${
+            previewFilter === 'spread'
+              ? 'print-preview-frame-spread'
+              : 'print-preview-frame-single'
+          }`}
         >
           <PrintableWorkbook
             lesson={lesson}

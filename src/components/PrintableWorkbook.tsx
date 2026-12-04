@@ -14,6 +14,10 @@ import { HighlightedSentence } from './HighlightedSentence';
 import { QrCodeSvg } from './QrCodeSvg';
 import { StoryArtwork } from './StoryArtwork';
 import { VisualSymbol } from './VisualSymbols';
+import {
+  getOrderedMatchTargets,
+  shouldRenderPictureOnlyTarget,
+} from './WordPictureMatchQuestion';
 
 interface PrintableWorkbookProps {
   lesson: LessonContent;
@@ -26,28 +30,55 @@ interface PrintableWorkbookProps {
 
 const CIRCLED_NUMS = ['①', '②', '③', '④', '⑤'];
 
-function estimateQuestionPrintWeight(q: LessonQuestion): number {
+function estimateQuestionHeightMm(
+  q: LessonQuestion,
+  isEnlarged: boolean,
+  settings?: TeacherSettings
+): number {
+  const fontScale = settings ? Math.max(0.92, Math.min(1.38, settings.fontSizePt / 22)) : 1;
+  const scale = (isEnlarged ? 1.32 : 1) * fontScale;
+  const promptLines = Math.max(1, Math.ceil(q.prompt.length / (isEnlarged ? 24 : 34)));
+  const promptMm = promptLines * 7.2 * scale + 3;
+
   if (q.type === 'choice' || q.type === 'mainIdea') {
     const count = q.options?.length || 2;
     const hasLong = q.options?.some((o) => o.label.length > 7) || q.type === 'mainIdea';
-    return hasLong ? 1.5 + count * 0.72 : 1.5 + Math.ceil(count / 3) * 0.7;
+    const optionsMm = hasLong
+      ? count * (7.5 * scale + 2.8)
+      : Math.ceil(count / 3) * (8 * scale + 3);
+    return promptMm + optionsMm;
   }
-  if (q.type === 'ox') return 2.1;
+  if (q.type === 'ox') {
+    return promptMm + 14 * scale;
+  }
   if (q.type === 'fillBlank') {
     const count = q.options?.length || 2;
-    return 2.8 + Math.ceil(count / 4) * 0.55;
+    return promptMm + 16 * scale + Math.ceil(count / 4) * (8 * scale + 2.5);
   }
-  if (q.type === 'wordInput') return 2.0;
-  if (q.type === 'orderSequence') return 1.5 + (q.sequenceItems?.length || 3) * 0.9;
+  if (q.type === 'wordInput') {
+    return promptMm + 16 * scale;
+  }
+  if (q.type === 'orderSequence') {
+    const items = q.sequenceItems?.length || 3;
+    return promptMm + items * (11.5 * scale + 3);
+  }
   if (q.type === 'pictureChoice') {
     const count = q.options?.length || 2;
     const cols = count >= 3 ? 3 : 2;
-    return 1.5 + Math.ceil(count / cols) * 2.7;
+    const rows = Math.ceil(count / cols);
+    return promptMm + rows * (33 * (isEnlarged ? 1.18 : 1) + 5);
   }
-  if (q.type === 'wordPictureMatch') return 1.6 + (q.matchPairs?.length || 3) * 1.55;
-  if (q.type === 'coloring') return 3.6;
-  if (q.type === 'writing') return 2.8;
-  return 2.4;
+  if (q.type === 'wordPictureMatch') {
+    const pairs = q.matchPairs?.length || 3;
+    return promptMm + pairs * ((isEnlarged ? 25 : 21) + 4) + 3;
+  }
+  if (q.type === 'coloring') {
+    return promptMm + (isEnlarged ? 38 : 32);
+  }
+  if (q.type === 'writing') {
+    return promptMm + (isEnlarged ? 25 : 22);
+  }
+  return promptMm + 20 * scale;
 }
 
 export interface PrintableQuestionPage {
@@ -57,44 +88,56 @@ export interface PrintableQuestionPage {
 }
 
 /**
- * Paginates questions cleanly across A4 sheets:
- * - Preserves classic 1-sheet Question Page (Page 2) for <= 5 standard questions.
- * - Splits 6~10 questions or expanded 4~5 option sets naturally across Page 2, 3, ...
- *   without ever breaking a question away from its options.
+ * Paginates questions cleanly across A4 sheets (printable area: 186mm x 273mm):
+ * - Preserves classic 2-page A4 output (Page 1 Reading + Page 2 Questions) for default 5 questions
+ *   whenever they fit safely within the 232mm usable question body height.
+ * - Automatically expands onto Page 3, 4... when 6~10 questions, 3~5 choices, or accessibility
+ *   enlargement settings exceed a single page, without ever splitting a question or clipping edges.
  */
 export function paginatePrintableQuestions(
   questions: LessonQuestion[],
-  isEnlarged: boolean
+  isEnlarged: boolean,
+  settings?: TeacherSettings
 ): PrintableQuestionPage[] {
   if (questions.length === 0) {
     return [{ pageNumber: 2, startIndex: 0, items: [] }];
   }
 
-  const totalWeight = questions.reduce((sum, q) => sum + estimateQuestionPrintWeight(q), 0);
-  if (!isEnlarged && questions.length <= 5 && totalWeight <= 18.8) {
+  // Printable height 273mm - header(12mm) - heading(12mm) - footer(11mm) - safety buffer(6mm) = 232mm
+  const maxBodyMm = isEnlarged ? 222 : 232;
+  const gapMm = isEnlarged ? 8 : questions.length <= 5 ? 7 : 5.5;
+
+  const estimatedHeights = questions.map((q) =>
+    estimateQuestionHeightMm(q, isEnlarged, settings)
+  );
+  const totalWithGaps =
+    estimatedHeights.reduce((sum, h) => sum + h, 0) +
+    Math.max(0, questions.length - 1) * gapMm;
+
+  if (!isEnlarged && questions.length <= 5 && totalWithGaps <= maxBodyMm + 6) {
     return [{ pageNumber: 2, startIndex: 0, items: questions }];
   }
 
-  const maxWeightPerPage = isEnlarged ? 10.5 : 15.2;
   const pages: PrintableQuestionPage[] = [];
   let currentItems: LessonQuestion[] = [];
-  let currentWeight = 0;
+  let currentHeight = 0;
   let currentStart = 0;
 
   questions.forEach((q, idx) => {
-    const w = estimateQuestionPrintWeight(q);
-    if (currentItems.length > 0 && currentWeight + w > maxWeightPerPage) {
+    const h = estimatedHeights[idx];
+    const nextHeight = currentItems.length === 0 ? h : currentHeight + gapMm + h;
+    if (currentItems.length > 0 && nextHeight > maxBodyMm) {
       pages.push({
         pageNumber: 2 + pages.length,
         startIndex: currentStart,
         items: currentItems,
       });
       currentItems = [q];
-      currentWeight = w;
+      currentHeight = h;
       currentStart = idx;
     } else {
       currentItems.push(q);
-      currentWeight += w;
+      currentHeight = nextHeight;
     }
   });
 
@@ -121,16 +164,17 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
   const questions = resolved.questions;
   const isEnlarged = options.scaleMode === 'enlarged';
   const isGrayscale = options.colorMode === 'bw';
-  const questionPages = paginatePrintableQuestions(questions, isEnlarged);
+  const isStoryLesson = lesson.themeId.startsWith('story-');
+  const questionPages = paginatePrintableQuestions(questions, isEnlarged, settings);
 
-  // Calibrated for clean 2-page A4 output in standard mode, and generous multi-page flow when needed
+  // Calibrated for comfortable A4 readability within 186mm x 273mm printable area
   const passagePt = isEnlarged
-    ? Math.max(20, Math.round(settings.fontSizePt * 0.95))
-    : Math.min(20, Math.max(13, Math.round(settings.fontSizePt * 0.72)));
+    ? Math.max(19, Math.round(settings.fontSizePt * 0.92))
+    : Math.min(19, Math.max(13, Math.round(settings.fontSizePt * 0.7)));
 
   const questionPt = isEnlarged
-    ? Math.max(18, Math.round(settings.fontSizePt * 0.85))
-    : Math.min(16, Math.max(11.5, Math.round(settings.fontSizePt * 0.58)));
+    ? Math.max(17, Math.round(settings.fontSizePt * 0.84))
+    : Math.min(16, Math.max(12.5, Math.round(settings.fontSizePt * 0.62)));
 
   const fontStack = FONT_FAMILY_CSS[settings.fontFamily];
   const letterSpacing = LETTER_SPACING_VALUE[settings.letterSpacing];
@@ -171,18 +215,18 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
 
   const renderPageHeader = (showTitleInHeader: boolean) => (
     <header
-      className="flex items-center justify-between gap-4 pb-2.5"
+      className="flex items-center justify-between gap-3 pb-2"
       style={{ borderBottom: '1.5px solid #2A3A2E' }}
     >
-      <div className="flex items-center gap-2">
-        <ChadokLogo size={28} forPrint />
-        <div>
-          <div className="text-sm font-bold leading-tight text-black">
-            {lesson.themeId.startsWith('story-') ? '이야기 보따리' : '차독 기초'}{' '}
-            <span className="font-normal text-xs text-neutral-700">
+      <div className="flex items-center gap-2 min-w-0">
+        <ChadokLogo size={26} forPrint />
+        <div className="min-w-0">
+          <div className="text-[11pt] font-bold leading-tight text-black">
+            {isStoryLesson ? '천천히 문해력 · 전래동화편' : '천천히 문해력 · 독해 기초편'}{' '}
+            <span className="font-normal text-[9.5pt] text-neutral-700">
               · {lesson.themeName.replace(/^이야기 보따리 · /, '')}{' '}
               {String(lesson.lessonNumber).padStart(2, '0')}
-              {lesson.themeId.startsWith('story-') ? '편' : '차시'}
+              {isStoryLesson ? '편' : '차시'}
               {lesson.textTypeLabel && !showTitleInHeader ? ` (${lesson.textTypeLabel})` : ''}
               {showTitleInHeader ? ` (${lesson.title})` : ''}
             </span>
@@ -190,7 +234,7 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-4 text-xs font-medium text-black whitespace-nowrap">
+      <div className="flex items-center gap-3 text-[9.5pt] font-medium text-black whitespace-nowrap shrink-0">
         <span>날짜: 20____년 ____월 ____일</span>
         <span>이름: ______________</span>
       </div>
@@ -198,8 +242,8 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
   );
 
   // On screen, respect previewFilter; in @media print, ALWAYS render all required pages
-  const page1ScreenClass = previewFilter === 'page2' ? 'hidden print:flex' : 'flex';
-  const page2ScreenClass = previewFilter === 'page1' ? 'hidden print:flex' : 'flex';
+  const page1ScreenClass = previewFilter === 'page2' ? 'hidden print:block' : 'flex';
+  const page2ScreenClass = previewFilter === 'page1' ? 'hidden print:block' : 'flex';
 
   return (
     <div
@@ -214,13 +258,13 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
           PRINT PAGE 1: 읽기 학습지 (Reading ONLY — NO Questions)
          ========================================================= */}
       <article
-        className={`a4-preview-sheet print-page-break-after ${
+        className={`print-page a4-preview-sheet ${
           isEnlarged ? 'a4-enlarged-sheet' : ''
         } ${page1ScreenClass}`}
         aria-label="인쇄 1페이지 읽기 학습지"
       >
         <div className="a4-printable-inner">
-          <div className="space-y-4">
+          <div className="space-y-3.5">
             {renderPageHeader(false)}
 
             {/* Passage Title */}
@@ -228,7 +272,7 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
               className="font-bold text-center pt-1"
               style={{
                 fontFamily: fontStack,
-                fontSize: `${passagePt + 5}pt`,
+                fontSize: `${passagePt + 4.5}pt`,
                 lineHeight: 1.3,
                 color: '#000000',
               }}
@@ -236,9 +280,9 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
               {lesson.title}
             </h1>
 
-            {/* Representative Illustration (Balanced height so structured & longer genres fit cleanly on Page 1) */}
+            {/* Representative Illustration (Original aspect ratio preserved via object-fit: contain) */}
             {options.includeIllustration && (
-              <div className="flex justify-center">
+              <div className="flex justify-center print-avoid-break">
                 {(() => {
                   const totalChars = lesson.paragraphs
                     .flatMap((p) => p.sentences)
@@ -251,9 +295,11 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                       p.kind === 'infoList' ||
                       p.kind === 'diaryMeta'
                   );
+                  const hasQrBlock = Boolean(storyVideoUrl && options.includeVideoQr);
                   const isLongPassage =
                     totalChars > 135 ||
                     hasRichBlock ||
+                    hasQrBlock ||
                     lesson.textType === 'invitation' ||
                     lesson.textType === 'letter' ||
                     lesson.textType === 'dialogue' ||
@@ -271,8 +317,10 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                       className="rounded-lg"
                       forPrint
                       style={{
-                        width: isEnlarged ? '120mm' : isLongPassage ? '86mm' : '114mm',
-                        height: isEnlarged ? '86mm' : isLongPassage ? '60mm' : '80mm',
+                        width: 'auto',
+                        height: 'auto',
+                        maxWidth: isEnlarged ? '132mm' : isLongPassage ? '100mm' : '118mm',
+                        maxHeight: isEnlarged ? '86mm' : hasQrBlock ? '62mm' : isLongPassage ? '64mm' : '78mm',
                         border: '1px solid #C8C8C8',
                       }}
                     />
@@ -293,8 +341,11 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                 fontSize: `${passagePt}pt`,
                 lineHeight,
                 letterSpacing,
+                wordSpacing: 'normal',
                 color: '#000000',
                 wordBreak: 'keep-all',
+                overflowWrap: 'break-word',
+                lineBreak: 'strict',
               };
               const tableTextStyle: React.CSSProperties = {
                 ...baseTextStyle,
@@ -328,7 +379,12 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
 
                 if (kind === 'paragraph') {
                   return (
-                    <p key={para.id} style={baseTextStyle}>
+                    <p
+                      key={para.id}
+                      lang="ko"
+                      className={`reading-passage-paragraph ${passagePt >= 24 ? 'reading-passage-left' : ''}`}
+                      style={baseTextStyle}
+                    >
                       {para.sentences.map((sentence, sIdx) => (
                         <React.Fragment key={sentence.id}>
                           <HighlightedSentence
@@ -434,7 +490,7 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                   return (
                     <div
                       key={para.id}
-                      className="rounded-lg overflow-hidden my-1"
+                      className="print-table-frame rounded-lg overflow-hidden my-1"
                       style={{ border: '1px solid #666666' }}
                     >
                       <table className="w-full border-collapse text-left">
@@ -720,6 +776,20 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                 );
               }
 
+              const isAllParagraphs =
+                lesson.paragraphs.length > 0 && lesson.paragraphs.every((p) => p.kind === 'paragraph');
+
+              if (isAllParagraphs) {
+                return (
+                  <div
+                    lang="ko"
+                    className={`reading-passage px-2 pt-1 ${passagePt >= 24 ? 'reading-passage-left' : ''}`}
+                  >
+                    {blocks}
+                  </div>
+                );
+              }
+
               return (
                 <div
                   className={`px-2 pt-1 ${
@@ -733,13 +803,13 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
 
             {/* Vocabulary List (Clean Workbook Style) */}
             <section
-              className="print-avoid-break pt-3 mt-1 space-y-1.5"
+              className="vocabulary-block print-avoid-break pt-3 mt-1 space-y-1.5"
               style={{ borderTop: '1px solid #999999' }}
             >
               <h2
                 className="font-bold"
                 style={{
-                  fontSize: `${Math.max(11, passagePt - 3)}pt`,
+                  fontSize: `${Math.max(11, passagePt - 2.5)}pt`,
                   color: isGrayscale ? '#000000' : '#2A4D36',
                 }}
               >
@@ -751,7 +821,7 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                     key={item.id}
                     style={{
                       fontFamily: fontStack,
-                      fontSize: `${Math.max(10.5, passagePt - 3)}pt`,
+                      fontSize: `${Math.max(10.5, passagePt - 2.5)}pt`,
                       lineHeight: 1.5,
                       letterSpacing,
                       color: '#000000',
@@ -763,45 +833,55 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
               </div>
             </section>
 
-            {/* Optional Scannable Video QR Code for Story Bundle (Never prints video player) */}
+            {/* Optional Scannable Video QR Code for Story Bundle (>= 20mm x 20mm; Never prints video player) */}
             {storyVideoUrl && options.includeVideoQr && (
               <section
-                className="print-avoid-break pt-2.5 flex items-center justify-between gap-3"
+                className="qr-block print-avoid-break pt-2.5 flex items-center justify-between gap-4"
                 style={{ borderTop: '1px dashed #B5B5B5' }}
                 aria-label="동화 영상 바로가기 QR코드"
               >
-                <div className="space-y-0.5 text-neutral-800">
-                  <div className="text-xs font-bold">동화 영상 다시 보기 QR</div>
-                  <p className="text-[10px] leading-snug text-neutral-600">
-                    스마트폰 카메라로 QR코드를 비추면 등록된 유튜브 동화 영상으로 이동합니다.
+                <div className="space-y-1 text-neutral-800">
+                  <div className="text-[10.5pt] font-bold text-black">동화 영상 다시 보기 QR</div>
+                  <p className="text-[9pt] leading-snug text-neutral-700">
+                    스마트폰 카메라로 QR코드를 비추면 등록된 유튜브 동화 영상으로 바로 이동합니다.
                   </p>
                 </div>
-                <div className="shrink-0 p-1 rounded border border-neutral-300 bg-white">
-                  <QrCodeSvg url={storyVideoUrl} size={54} alt={`${lesson.title} 동화 영상 QR코드`} />
+                <div className="shrink-0 p-1.5 rounded border border-neutral-400 bg-white">
+                  <QrCodeSvg
+                    url={storyVideoUrl}
+                    size={88}
+                    physicalSizeMm={22}
+                    alt={`${lesson.title} 동화 영상 QR코드`}
+                  />
                 </div>
               </section>
             )}
           </div>
 
-          <footer className="pt-4 text-center text-xs font-bold text-neutral-700 tabular-nums">
+          <footer className="print-page-footer pt-4 text-center text-[10pt] font-bold text-neutral-700 tabular-nums">
             1
           </footer>
         </div>
       </article>
 
       {/* =========================================================
-          PRINT PAGE 2..N: 문제 학습지 (Auto-Paginated A4 Question Sheets)
+          PRINT PAGE 2..N: 문제 학습지 (Balanced Spacious A4 Question Sheets)
          ========================================================= */}
       {questionPages.map((qPage, pageIdx) => {
-        const isLastQuestionPage = pageIdx === questionPages.length - 1;
-        const needsPageBreak = !isLastQuestionPage || options.includeAnswerKey;
+        const questionGapMm = isEnlarged
+          ? 9
+          : qPage.items.length <= 4
+            ? 8.5
+            : qPage.items.length === 5
+              ? 7.5
+              : 5.5;
 
         return (
           <article
             key={`q-page-${qPage.pageNumber}`}
-            className={`a4-preview-sheet ${
-              needsPageBreak ? 'print-page-break-after' : ''
-            } ${isEnlarged ? 'a4-enlarged-sheet' : ''} ${page2ScreenClass}`}
+            className={`print-page a4-preview-sheet ${
+              isEnlarged ? 'a4-enlarged-sheet' : ''
+            } ${page2ScreenClass}`}
             aria-label={`인쇄 ${qPage.pageNumber}페이지 문제 학습지`}
           >
             <div className="a4-printable-inner">
@@ -831,7 +911,10 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                     표시할 문제가 없습니다. 교사 맞춤 설정을 확인해 주세요.
                   </p>
                 ) : (
-                  <div className={isEnlarged ? 'space-y-7' : 'space-y-5'}>
+                  <div
+                    className="flex flex-col"
+                    style={{ rowGap: `${questionGapMm}mm` }}
+                  >
                     {qPage.items.map((q, localIdx) => {
                       const idx = qPage.startIndex + localIdx;
                       const prompt =
@@ -840,16 +923,17 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                         q.options?.some((o) => o.label.length > 7) || q.type === 'mainIdea';
 
                       return (
-                        <div key={q.id} className="print-avoid-break space-y-2">
+                        <div key={q.id} className="question-block print-avoid-break">
                           <p
                             className="font-bold"
                             style={{
                               fontFamily: fontStack,
                               fontSize: `${questionPt}pt`,
-                              lineHeight: 1.5,
+                              lineHeight: 1.55,
                               letterSpacing,
                               color: '#000000',
                               wordBreak: 'keep-all',
+                              marginBottom: '2.8mm',
                             }}
                           >
                             {idx + 1}. {prompt}
@@ -858,24 +942,29 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                           {/* Multiple Choice / Main Idea */}
                           {(q.type === 'choice' || q.type === 'mainIdea') && q.options && (
                             <div
-                              className={`pl-4 ${
-                                hasLongOptions
-                                  ? 'flex flex-col gap-1.5'
-                                  : 'flex flex-wrap items-center gap-x-8 gap-y-2'
-                              }`}
+                              style={{
+                                paddingLeft: '5mm',
+                                display: 'flex',
+                                flexDirection: hasLongOptions ? 'column' : 'row',
+                                flexWrap: hasLongOptions ? 'nowrap' : 'wrap',
+                                columnGap: hasLongOptions ? undefined : '12mm',
+                                rowGap: hasLongOptions ? '2.8mm' : '3mm',
+                              }}
                             >
                               {q.options.map((opt, optIdx) => (
                                 <div
                                   key={opt.id}
-                                  className="inline-flex items-center gap-2"
+                                  className="inline-flex items-baseline gap-2"
                                   style={{
                                     fontFamily: fontStack,
                                     fontSize: `${questionPt}pt`,
-                                    lineHeight: 1.5,
+                                    lineHeight: 1.55,
                                     color: '#000000',
                                   }}
                                 >
-                                  <span>{CIRCLED_NUMS[optIdx] || `${optIdx + 1}.`}</span>
+                                  <span className="shrink-0">
+                                    {CIRCLED_NUMS[optIdx] || `${optIdx + 1}.`}
+                                  </span>
                                   <span>{opt.label}</span>
                                 </div>
                               ))}
@@ -884,20 +973,32 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
 
                           {/* OX True/False */}
                           {q.type === 'ox' && (
-                            <div className="pl-4 flex items-center gap-8 pt-1">
+                            <div
+                              style={{
+                                paddingLeft: '5mm',
+                                paddingTop: '1mm',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '10mm',
+                              }}
+                            >
                               <div
-                                className="rounded-lg px-5 py-1.5 font-bold"
+                                className="rounded-lg font-bold text-center"
                                 style={{
-                                  border: '1.2px solid #555555',
+                                  minWidth: '34mm',
+                                  padding: '2.5mm 6mm',
+                                  border: '1.3px solid #444444',
                                   fontSize: `${questionPt}pt`,
                                 }}
                               >
                                 O (맞아요)
                               </div>
                               <div
-                                className="rounded-lg px-5 py-1.5 font-bold"
+                                className="rounded-lg font-bold text-center"
                                 style={{
-                                  border: '1.2px solid #555555',
+                                  minWidth: '34mm',
+                                  padding: '2.5mm 6mm',
+                                  border: '1.3px solid #444444',
                                   fontSize: `${questionPt}pt`,
                                 }}
                               >
@@ -908,15 +1009,16 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
 
                           {/* Fill in the Blank */}
                           {q.type === 'fillBlank' && q.blankSentence && q.options && (
-                            <div className="pl-4 space-y-2">
+                            <div style={{ paddingLeft: '5mm' }} className="space-y-3">
                               <p
-                                className="rounded-lg px-3 py-2"
+                                className="rounded-lg"
                                 style={{
-                                  border: '1px solid #999999',
+                                  padding: '3mm 4mm',
+                                  border: '1px solid #888888',
                                   backgroundColor: '#FAFAFA',
                                   fontFamily: fontStack,
                                   fontSize: `${questionPt}pt`,
-                                  lineHeight: 1.5,
+                                  lineHeight: 1.6,
                                 }}
                               >
                                 {q.blankSentence.split('____').map((part, pIdx, arr) => (
@@ -924,9 +1026,9 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                                     {part}
                                     {pIdx < arr.length - 1 && (
                                       <span
-                                        className="inline-block mx-1 align-middle"
+                                        className="inline-block mx-1.5 align-middle"
                                         style={{
-                                          width: '26mm',
+                                          width: '32mm',
                                           borderBottom: '1.5px solid #222222',
                                         }}
                                       />
@@ -934,7 +1036,15 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                                   </React.Fragment>
                                 ))}
                               </p>
-                              <div className="flex flex-wrap items-center gap-x-7 gap-y-1.5 pl-1">
+                              <div
+                                style={{
+                                  display: 'flex',
+                                  flexWrap: 'wrap',
+                                  columnGap: '9mm',
+                                  rowGap: '2.5mm',
+                                  paddingLeft: '1mm',
+                                }}
+                              >
                                 {q.options.map((opt, optIdx) => (
                                   <span
                                     key={opt.id}
@@ -947,21 +1057,32 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                             </div>
                           )}
 
-                          {/* Order Sequence */}
+                          {/* Order Sequence (Generous Student Number Boxes) */}
                           {q.type === 'orderSequence' && q.sequenceItems && (
-                            <div className="pl-4 space-y-1.5 pt-0.5">
+                            <div
+                              style={{
+                                paddingLeft: '5mm',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                rowGap: '3mm',
+                              }}
+                            >
                               {q.sequenceItems.map((item) => (
                                 <div
                                   key={item.id}
-                                  className="flex items-center gap-3"
-                                  style={{ fontFamily: fontStack, fontSize: `${questionPt}pt` }}
+                                  className="flex items-center gap-3.5"
+                                  style={{
+                                    fontFamily: fontStack,
+                                    fontSize: `${questionPt}pt`,
+                                    lineHeight: 1.5,
+                                  }}
                                 >
                                   <span
                                     className="inline-flex items-center justify-center shrink-0 rounded"
                                     style={{
-                                      width: '9mm',
-                                      height: '8mm',
-                                      border: '1.2px solid #444444',
+                                      width: isEnlarged ? '13mm' : '11mm',
+                                      height: isEnlarged ? '12mm' : '10mm',
+                                      border: '1.4px solid #333333',
                                     }}
                                   />
                                   <span>{item.label}</span>
@@ -972,44 +1093,61 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
 
                           {/* Short Word Input */}
                           {q.type === 'wordInput' && q.inputConfig && (
-                            <div className="pl-4 pt-1 flex items-center gap-3">
+                            <div
+                              style={{
+                                paddingLeft: '5mm',
+                                paddingTop: '1.5mm',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '4mm',
+                              }}
+                            >
                               <span style={{ fontSize: `${questionPt}pt` }}>정답:</span>
                               <div
                                 style={{
-                                  width: '52mm',
-                                  height: '11mm',
+                                  width: '66mm',
+                                  height: '12mm',
                                   borderBottom: '1.5px solid #222222',
                                 }}
                               />
                             </div>
                           )}
 
-                          {/* Picture Choice */}
+                          {/* Picture Choice (Enlarged Images & Generous Card Spacing) */}
                           {q.type === 'pictureChoice' && q.options && (
                             <div
-                              className={`pl-4 grid gap-4 pt-1 ${
-                                q.options.length >= 3
-                                  ? 'grid-cols-3 max-w-[165mm]'
-                                  : 'grid-cols-2 max-w-[130mm]'
+                              className={`grid ${
+                                q.options.length >= 3 ? 'grid-cols-3' : 'grid-cols-2'
                               }`}
+                              style={{
+                                paddingLeft: '5mm',
+                                paddingTop: '1mm',
+                                gap: '5mm',
+                                maxWidth: q.options.length >= 3 ? '174mm' : '142mm',
+                              }}
                             >
                               {q.options.map((opt, optIdx) => (
                                 <div
                                   key={opt.id}
-                                  className="rounded-lg p-2.5 flex flex-col items-center gap-1.5"
-                                  style={{ border: '1px solid #999999' }}
+                                  className="rounded-lg flex flex-col items-center justify-center"
+                                  style={{
+                                    padding: '3.5mm',
+                                    gap: '2.5mm',
+                                    border: '1.2px solid #888888',
+                                  }}
                                 >
                                   {opt.imageId && (
                                     <VisualSymbol
                                       symbolId={opt.imageId}
                                       alt={opt.imageAlt || opt.label}
-                                      size={isEnlarged ? 72 : 56}
+                                      size={isEnlarged ? 84 : 72}
                                     />
                                   )}
                                   <span
+                                    className="font-medium text-center"
                                     style={{
                                       fontFamily: fontStack,
-                                      fontSize: `${Math.max(10.5, questionPt - 1)}pt`,
+                                      fontSize: `${Math.max(11, questionPt - 0.5)}pt`,
                                       color: '#000000',
                                     }}
                                   >
@@ -1020,58 +1158,149 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                             </div>
                           )}
 
-                          {/* Word-Picture / Info Matching (Pencil Line-Connect Layout) */}
+                          {/* Word-Picture / Info Matching (Row-Aligned Pencil Line-Connect Grid) */}
                           {q.type === 'wordPictureMatch' && q.matchPairs && (
-                            <div className="pl-4 pt-1 grid grid-cols-2 gap-12 max-w-[155mm]">
-                              <div className="space-y-2.5">
-                                {q.matchPairs.map((pair) => (
-                                  <div
-                                    key={`pw-${pair.id}`}
-                                    className="rounded-lg px-3 py-2 flex items-center justify-between gap-2"
-                                    style={{
-                                      border: '1px solid #888888',
-                                      fontFamily: fontStack,
-                                      fontSize: `${questionPt}pt`,
-                                    }}
-                                  >
-                                    <span className="font-bold">{pair.word}</span>
-                                    <span className="font-bold text-base leading-none">●</span>
-                                  </div>
-                                ))}
-                              </div>
-                              <div className="space-y-2.5">
-                                {[...q.matchPairs].reverse().map((target) => (
-                                  <div
-                                    key={`pt-${target.id}`}
-                                    className="rounded-lg px-3 py-1.5 flex items-center gap-2.5"
-                                    style={{
-                                      border: '1px solid #888888',
-                                      fontFamily: fontStack,
-                                      fontSize: `${Math.max(10.5, questionPt - 1)}pt`,
-                                    }}
-                                  >
-                                    <span className="font-bold text-base leading-none">●</span>
-                                    {target.imageId && (
-                                      <VisualSymbol
-                                        symbolId={target.imageId}
-                                        alt={target.imageAlt}
-                                        size={isEnlarged ? 44 : 34}
-                                      />
-                                    )}
-                                    <span>{target.imageAlt}</span>
-                                  </div>
-                                ))}
-                              </div>
+                            <div
+                              className="print-avoid-break"
+                              style={{
+                                paddingLeft: '5mm',
+                                paddingTop: '2mm',
+                                maxWidth: '170mm',
+                                display: 'flex',
+                                flexDirection: 'column',
+                                rowGap: '4mm',
+                              }}
+                            >
+                              {(() => {
+                                const rightTargets = getOrderedMatchTargets(q.matchPairs);
+                                const rowMinH = isEnlarged ? '24mm' : '20mm';
+                                const symSize = isEnlarged ? 58 : 48;
+
+                                return q.matchPairs.map((pair, rowIdx) => {
+                                  const target = rightTargets[rowIdx];
+                                  if (!target) return null;
+                                  const pictureOnly = shouldRenderPictureOnlyTarget(target, true);
+
+                                  return (
+                                    <div
+                                      key={`prow-${pair.id}-${target.id}`}
+                                      style={{
+                                        display: 'grid',
+                                        gridTemplateColumns: 'minmax(0, 1fr) 26mm minmax(0, 1fr)',
+                                        alignItems: 'stretch',
+                                      }}
+                                    >
+                                      {/* Left Word Card + Right-Edge Vertical-Center Anchor Dot */}
+                                      <div className="relative flex items-stretch">
+                                        <div
+                                          className="w-full rounded-lg flex items-center justify-center text-center"
+                                          style={{
+                                            minHeight: rowMinH,
+                                            padding: '2.5mm 4mm',
+                                            border: '1.2px solid #555555',
+                                            fontFamily: fontStack,
+                                            fontSize: `${questionPt}pt`,
+                                            lineHeight: 1.4,
+                                            wordBreak: 'keep-all',
+                                            overflowWrap: 'break-word',
+                                            color: '#000000',
+                                          }}
+                                        >
+                                          <span className="font-bold">{pair.word}</span>
+                                        </div>
+                                        <span
+                                          aria-hidden="true"
+                                          style={{
+                                            position: 'absolute',
+                                            right: '-1.6mm',
+                                            top: '50%',
+                                            transform: 'translateY(-50%)',
+                                            width: '3.2mm',
+                                            height: '3.2mm',
+                                            borderRadius: '9999px',
+                                            backgroundColor: '#222222',
+                                            display: 'block',
+                                          }}
+                                        />
+                                      </div>
+
+                                      {/* Center Pencil Corridor */}
+                                      <div aria-hidden="true" />
+
+                                      {/* Right Target Card + Left-Edge Vertical-Center Anchor Dot */}
+                                      <div className="relative flex items-stretch">
+                                        <span
+                                          aria-hidden="true"
+                                          style={{
+                                            position: 'absolute',
+                                            left: '-1.6mm',
+                                            top: '50%',
+                                            transform: 'translateY(-50%)',
+                                            width: '3.2mm',
+                                            height: '3.2mm',
+                                            borderRadius: '9999px',
+                                            backgroundColor: '#222222',
+                                            display: 'block',
+                                          }}
+                                        />
+                                        <div
+                                          className="w-full rounded-lg flex items-center justify-center gap-2.5"
+                                          style={{
+                                            minHeight: rowMinH,
+                                            padding: '2mm 4mm',
+                                            border: '1.2px solid #555555',
+                                            fontFamily: fontStack,
+                                            fontSize: `${Math.max(11, questionPt - 0.5)}pt`,
+                                            lineHeight: 1.4,
+                                            wordBreak: 'keep-all',
+                                            overflowWrap: 'break-word',
+                                            color: '#000000',
+                                          }}
+                                        >
+                                          {pictureOnly ? (
+                                            <VisualSymbol
+                                              symbolId={target.imageId}
+                                              alt={target.imageAlt}
+                                              size={symSize}
+                                            />
+                                          ) : (
+                                            <>
+                                              {target.imageId && (
+                                                <VisualSymbol
+                                                  symbolId={target.imageId}
+                                                  alt={target.imageAlt}
+                                                  size={isEnlarged ? 48 : 40}
+                                                />
+                                              )}
+                                              <span className="text-center font-medium">
+                                                {target.imageAlt}
+                                              </span>
+                                            </>
+                                          )}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  );
+                                });
+                              })()}
                             </div>
                           )}
 
                           {/* Coloring Outline Shape (Blank for Pencil/Crayon) */}
                           {q.type === 'coloring' && q.coloringConfig && (
-                            <div className="pl-5 pt-1 flex items-center gap-6">
+                            <div
+                              style={{
+                                paddingLeft: '6mm',
+                                paddingTop: '1.5mm',
+                                display: 'flex',
+                                alignItems: 'center',
+                                gap: '6mm',
+                              }}
+                            >
                               {q.coloringConfig.shape === 'circle' ? (
                                 <svg
-                                  width={isEnlarged ? 112 : 96}
-                                  height={isEnlarged ? 112 : 96}
+                                  width={isEnlarged ? 124 : 108}
+                                  height={isEnlarged ? 124 : 108}
                                   viewBox="0 0 100 100"
                                 >
                                   <circle
@@ -1085,8 +1314,8 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                                 </svg>
                               ) : q.coloringConfig.shape === 'bench' ? (
                                 <svg
-                                  width={isEnlarged ? 164 : 140}
-                                  height={isEnlarged ? 110 : 94}
+                                  width={isEnlarged ? 176 : 154}
+                                  height={isEnlarged ? 118 : 102}
                                   viewBox="0 0 180 120"
                                 >
                                   <rect x="26" y="74" width="11" height="34" rx="2" fill="#FFFFFF" stroke="#000000" strokeWidth="2.5" />
@@ -1099,8 +1328,8 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                                 </svg>
                               ) : (
                                 <svg
-                                  width={isEnlarged ? 124 : 106}
-                                  height={isEnlarged ? 112 : 96}
+                                  width={isEnlarged ? 136 : 118}
+                                  height={isEnlarged ? 124 : 108}
                                   viewBox="0 0 120 110"
                                 >
                                   <path
@@ -1114,20 +1343,29 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                             </div>
                           )}
 
-                          {/* Tracing Square Boxes (Korean 국어 학습지 Style) */}
+                          {/* Tracing Square Boxes (Enlarged Korean 국어 학습지 Style) */}
                           {q.type === 'writing' && q.writingConfig && (
-                            <div className="pl-4 pt-1 flex flex-wrap items-center gap-4">
-                              <div className="flex items-center gap-1.5">
+                            <div
+                              style={{
+                                paddingLeft: '5mm',
+                                paddingTop: '1.5mm',
+                                display: 'flex',
+                                flexWrap: 'wrap',
+                                alignItems: 'center',
+                                gap: '6mm',
+                              }}
+                            >
+                              <div className="flex items-center gap-2">
                                 {Array.from(q.writingConfig.targetWord).map((ch, cIdx) => (
                                   <div
                                     key={`guide-${cIdx}`}
                                     className="relative flex items-center justify-center font-bold"
                                     style={{
-                                      width: isEnlarged ? '19mm' : '16mm',
-                                      height: isEnlarged ? '19mm' : '16mm',
-                                      border: '1.2px solid #333333',
-                                      fontSize: isEnlarged ? '24pt' : '20pt',
-                                      color: '#CCCCCC',
+                                      width: isEnlarged ? '22mm' : '19mm',
+                                      height: isEnlarged ? '22mm' : '19mm',
+                                      border: '1.4px solid #333333',
+                                      fontSize: isEnlarged ? '26pt' : '22pt',
+                                      color: '#C6C6C6',
                                       fontFamily: fontStack,
                                     }}
                                   >
@@ -1136,16 +1374,38 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                                 ))}
                               </div>
 
-                              <div className="flex items-center gap-1.5">
+                              <div className="flex items-center gap-2">
                                 {Array.from(q.writingConfig.targetWord).map((_, cIdx) => (
                                   <div
                                     key={`blank-${cIdx}`}
+                                    className="relative"
                                     style={{
-                                      width: isEnlarged ? '19mm' : '16mm',
-                                      height: isEnlarged ? '19mm' : '16mm',
-                                      border: '1.2px dashed #555555',
+                                      width: isEnlarged ? '22mm' : '19mm',
+                                      height: isEnlarged ? '22mm' : '19mm',
+                                      border: '1.4px dashed #555555',
                                     }}
-                                  />
+                                  >
+                                    <span
+                                      aria-hidden="true"
+                                      style={{
+                                        position: 'absolute',
+                                        left: '50%',
+                                        top: '15%',
+                                        bottom: '15%',
+                                        borderLeft: '0.8px dotted #CCCCCC',
+                                      }}
+                                    />
+                                    <span
+                                      aria-hidden="true"
+                                      style={{
+                                        position: 'absolute',
+                                        top: '50%',
+                                        left: '15%',
+                                        right: '15%',
+                                        borderTop: '0.8px dotted #CCCCCC',
+                                      }}
+                                    />
+                                  </div>
                                 ))}
                               </div>
                             </div>
@@ -1157,7 +1417,7 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
                 )}
               </div>
 
-              <footer className="pt-4 text-center text-xs font-bold text-neutral-700 tabular-nums">
+              <footer className="print-page-footer pt-4 text-center text-[10pt] font-bold text-neutral-700 tabular-nums">
                 {qPage.pageNumber}
               </footer>
             </div>
@@ -1166,11 +1426,11 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
       })}
 
       {/* =========================================================
-          OPTIONAL PAGE 3: 정답지 (Separate Page — Never on Student Sheet)
+          OPTIONAL FINAL PAGE: 정답지 (Separate Page — Never on Student Sheet)
          ========================================================= */}
       {options.includeAnswerKey && (
         <article
-          className={`a4-preview-sheet ${isEnlarged ? 'a4-enlarged-sheet' : ''} ${
+          className={`print-page a4-preview-sheet ${isEnlarged ? 'a4-enlarged-sheet' : ''} ${
             previewFilter === 'spread' ? 'xl:col-span-2' : ''
           }`}
           aria-label="별도 정답지"
@@ -1178,35 +1438,38 @@ export const PrintableWorkbook: React.FC<PrintableWorkbookProps> = ({
           <div className="a4-printable-inner">
             <div className="space-y-5">
               <header
-                className="flex items-center justify-between pb-2.5"
+                className="flex items-center justify-between gap-3 pb-2"
                 style={{ borderBottom: '1.5px solid #2A3A2E' }}
               >
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2 min-w-0">
                   <ChadokLogo size={26} forPrint />
-                  <span className="text-sm font-bold text-black">
-                    차독 기초 · 정답지 ({lesson.themeName} {String(lesson.lessonNumber).padStart(2, '0')}차시 · {lesson.title})
+                  <span className="text-[11pt] font-bold text-black">
+                    {isStoryLesson ? '천천히 문해력 · 전래동화편' : '천천히 문해력 · 독해 기초편'} · 정답지 (
+                    {lesson.themeName.replace(/^이야기 보따리 · /, '')}{' '}
+                    {String(lesson.lessonNumber).padStart(2, '0')}
+                    {isStoryLesson ? '편' : '차시'} · {lesson.title})
                   </span>
                 </div>
-                <span className="text-xs text-neutral-600">확인용</span>
+                <span className="text-[9.5pt] text-neutral-600 shrink-0">확인용</span>
               </header>
 
-              <div className="space-y-3 pt-2">
+              <div className="space-y-3.5 pt-2">
                 {questions.map((q, idx) => (
                   <div
                     key={`ans-${q.id}`}
-                    className="print-avoid-break pb-3 space-y-1"
+                    className="question-block print-avoid-break pb-3 space-y-1"
                     style={{ borderBottom: '1px solid #E5E5E5' }}
                   >
-                    <p className="text-sm font-bold text-black">
+                    <p className="text-[11.5pt] font-bold text-black">
                       {idx + 1}번 정답: {getAnswerLabel(q.id)}
                     </p>
-                    <p className="text-xs text-neutral-700">참고 문장 안내: {q.hint}</p>
+                    <p className="text-[10pt] text-neutral-700">참고 문장 안내: {q.hint}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            <footer className="pt-4 text-center text-xs font-bold text-neutral-700">
+            <footer className="print-page-footer pt-4 text-center text-[10pt] font-bold text-neutral-700">
               정답지
             </footer>
           </div>

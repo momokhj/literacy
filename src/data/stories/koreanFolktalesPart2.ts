@@ -46,12 +46,14 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         kind: 'paragraph',
         sentences: [
           {
+            id: 'sf07-s3a',
+            text: '콩쥐는 포기하지 않고 열심히 물을 길었습니다.',
+            highlights: [{ text: '포기하지 않고', kind: 'vocab' }],
+          },
+          {
             id: 'sf07-s3',
-            text: '콩쥐가 포기하지 않고 열심히 물을 긷자, 착한 마음씨를 지켜보던 두꺼비가 구멍을 막아 주고 참새들이 곡식을 까 주었습니다.',
-            highlights: [
-              { text: '두꺼비', kind: 'keyInfo' },
-              { text: '포기하지 않고', kind: 'vocab' },
-            ],
+            text: '콩쥐의 착한 마음씨를 지켜보던 두꺼비가 독의 구멍을 막아 주고, 참새들이 곡식을 까 주었습니다.',
+            highlights: [{ text: '두꺼비', kind: 'keyInfo' }],
           },
           {
             id: 'sf07-s4',
@@ -131,7 +133,7 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         ],
         correctAnswer: 'a',
         evidenceSentenceId: 'sf07-s3',
-        hint: '두 번째 문단의 첫 문장을 확인해 보세요.',
+        hint: '두 번째 문단에서 독의 구멍을 막아 준 동물을 찾아보세요.',
         printFormat: 'checkbox',
       },
       {
@@ -178,7 +180,7 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
           { id: 'a', label: '어려운 일도 포기하지 않고 착하고 부지런하게 노력해서' },
           { id: 'b', label: '동물들에게 큰 보물을 미리 나누어 주어서' },
           { id: 'c', label: '새어머니가 동물들에게 부탁해서' },
-          { id: 'd', label: '콩쥐가 큰소리로 명령해서' },
+          { id: 'd', label: '콩쥐가 큰 소리로 명령해서' },
           { id: 'e', label: '잔치에 음식이 너무 많이 남아서' },
         ],
         correctAnswer: 'a',
@@ -209,8 +211,13 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         kind: 'paragraph',
         sentences: [
           {
+            id: 'sf08-s1a',
+            text: '어느 마을에 서로를 깊이 아끼는 의좋은 형제가 살았습니다.',
+            highlights: [],
+          },
+          {
             id: 'sf08-s1',
-            text: '어느 마을에 서로를 깊이 아끼는 의좋은 형제가 가을 추수를 마치고 볏단을 똑같이 나누었습니다.',
+            text: '형제는 가을 추수를 마치고 볏단을 똑같이 나누었습니다.',
             highlights: [
               { text: '추수', kind: 'vocab' },
               { text: '볏단', kind: 'vocab' },
@@ -244,8 +251,13 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         kind: 'paragraph',
         sentences: [
           {
+            id: 'sf08-s5a',
+            text: '며칠 뒤 달밤에 형제는 볏단을 메고 가다 길 한가운데서 마주쳤습니다.',
+            highlights: [],
+          },
+          {
             id: 'sf08-s5',
-            text: '며칠 뒤 달밤에 볏단을 메고 가다 길 한가운데서 마주친 형제는 서로의 깊은 마음을 알고 따뜻하게 끌어안았답니다.',
+            text: '서로의 깊은 마음을 알게 된 형제는 따뜻하게 끌어안았답니다.',
             highlights: [{ text: '끌어안았답니다', kind: 'keyInfo' }],
           },
         ],
@@ -287,12 +299,12 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
           { id: 'a', label: '새로 살림을 시작한 동생이 걱정되어서' },
           { id: 'b', label: '형네 마당이 너무 좁아서' },
           { id: 'c', label: '동생에게 볏단을 팔려고' },
-          { id: 'd', label: '가을 비를 피하려고' },
+          { id: 'd', label: '가을비를 피하려고' },
           { id: 'e', label: '동생과 내기를 해서' },
         ],
         correctAnswer: 'a',
         evidenceSentenceId: 'sf08-s2',
-        hint: '첫 번째 문단의 두 번째 문장을 읽어 보세요.',
+        hint: '첫 번째 문단의 마지막 문장을 읽어 보세요.',
         printFormat: 'checkbox',
       },
       {
@@ -370,7 +382,7 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
           ],
           correctAnswer: 'a',
           evidenceSentenceId: 'sf08-s1',
-          hint: '첫 번째 문단 첫 문장의 핵심 어휘예요.',
+          hint: '첫 번째 문단의 핵심 어휘예요.',
           printFormat: 'checkbox',
         },
         printFormat: 'tracingGrid',
@@ -398,12 +410,14 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         kind: 'paragraph',
         sentences: [
           {
+            id: 'sf09-s1a',
+            text: '어느 날, 길을 가던 착한 선비가 산속에서 구렁이에게 위협받는 아기 까치들을 발견했습니다.',
+            highlights: [{ text: '선비', kind: 'keyInfo' }],
+          },
+          {
             id: 'sf09-s1',
-            text: '어느 날 길을 가던 착한 선비가 산속에서 구렁이에게 위협받는 아기 까치들을 보고 용기 내어 구해 주었습니다.',
-            highlights: [
-              { text: '선비', kind: 'keyInfo' },
-              { text: '까치', kind: 'keyInfo' },
-            ],
+            text: '선비는 용기를 내어 아기 까치들을 구해 주었습니다.',
+            highlights: [{ text: '까치', kind: 'keyInfo' }],
           },
           {
             id: 'sf09-s2',
@@ -417,8 +431,13 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         kind: 'paragraph',
         sentences: [
           {
+            id: 'sf09-s3a',
+            text: '그런데 밤중에 큰 구렁이가 나타나 선비를 위협했습니다.',
+            highlights: [],
+          },
+          {
             id: 'sf09-s3',
-            text: '그런데 밤중에 큰 구렁이가 나타나 선비를 위협하며 동트기 전에 산속 종이 세 번 울리면 살려 주겠다고 말했습니다.',
+            text: '구렁이는 동트기 전에 산속 종이 세 번 울리면 살려 주겠다고 말했습니다.',
             highlights: [{ text: '종이 세 번', kind: 'keyInfo' }],
           },
           {
@@ -434,8 +453,13 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         sentences: [
           {
             id: 'sf09-s5',
-            text: '선비가 구해 준 까치 가족이 온 힘을 다해 종을 울려 은혜를 갚은 덕분에 선비는 무사히 길을 떠날 수 있었답니다.',
+            text: '선비가 구해 준 까치 가족이 온 힘을 다해 종을 울려 은혜를 갚았습니다.',
             highlights: [{ text: '은혜', kind: 'vocab' }],
+          },
+          {
+            id: 'sf09-s5b',
+            text: '덕분에 선비는 무사히 길을 떠날 수 있었답니다.',
+            highlights: [],
           },
         ],
       },
@@ -481,7 +505,7 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         ],
         correctAnswer: 'a',
         evidenceSentenceId: 'sf09-s1',
-        hint: '첫 번째 문단의 첫 문장을 읽어 보세요.',
+        hint: '첫 번째 문단에서 선비가 구해 준 동물을 찾아보세요.',
         printFormat: 'checkbox',
       },
       {
@@ -499,7 +523,7 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         ],
         correctAnswer: 'a',
         evidenceSentenceId: 'sf09-s3',
-        hint: '두 번째 문단의 첫 문장을 확인해 보세요.',
+        hint: '두 번째 문단에서 구렁이가 말한 조건을 확인해 보세요.',
         printFormat: 'checkbox',
       },
       {
@@ -599,15 +623,22 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         sentences: [
           {
             id: 'sf10-s3',
-            text: '겨울이 되어 팥죽을 쑤던 날, 알밤과 자라, 송곳, 멍석, 지게가 찾아와 팥죽 한 그릇을 나누어 먹고 할머니를 돕겠다고 약속했습니다.',
-            highlights: [
-              { text: '알밤', kind: 'keyInfo' },
-              { text: '약속', kind: 'vocab' },
-            ],
+            text: '겨울이 되어 팥죽을 쑤던 날, 알밤과 자라, 송곳, 멍석, 지게가 찾아왔습니다.',
+            highlights: [{ text: '알밤', kind: 'keyInfo' }],
+          },
+          {
+            id: 'sf10-s3b',
+            text: '작은 친구들은 팥죽 한 그릇을 나누어 먹고 할머니를 돕겠다고 약속했습니다.',
+            highlights: [{ text: '약속', kind: 'vocab' }],
+          },
+          {
+            id: 'sf10-s4a',
+            text: '저녁에 호랑이가 찾아오자 작은 친구들은 각자 자리를 지켰습니다.',
+            highlights: [],
           },
           {
             id: 'sf10-s4',
-            text: '저녁에 호랑이가 찾아오자 작은 친구들이 각자 자리를 지켜 차례대로 힘을 합쳐 호랑이를 혼내 주었습니다.',
+            text: '그리고 차례대로 힘을 합쳐 호랑이를 혼내 주었습니다.',
             highlights: [{ text: '힘을 합쳐', kind: 'vocab' }],
           },
         ],
@@ -714,7 +745,7 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         ],
         correctAnswer: 'X',
         evidenceSentenceId: 'sf10-s4',
-        hint: '두 번째 문단 두 번째 문장에서 친구들이 어떻게 호랑이를 혼내 주었는지 보세요.',
+        hint: '두 번째 문단에서 친구들이 어떻게 호랑이를 혼내 주었는지 보세요.',
         printFormat: 'oxChoice',
       },
       {
@@ -764,7 +795,7 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
           },
           {
             id: 'sf11-s2',
-            text: '어느 날 길을 걷던 그는 놀고먹을 수 있다는 말에 속아 어떤 노인이 건넨 소 탈을 호기심에 써 보았습니다.',
+            text: '어느 날, 길을 걷던 그는 놀고먹을 수 있다는 노인의 말에 속아 소 탈을 써 보았습니다.',
             highlights: [{ text: '소 탈', kind: 'keyInfo' }],
           },
         ],
@@ -774,17 +805,27 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         kind: 'paragraph',
         sentences: [
           {
+            id: 'sf11-s3a',
+            text: '그러자 정말로 커다란 소로 변해 버렸습니다.',
+            highlights: [],
+          },
+          {
             id: 'sf11-s3',
-            text: '그러자 정말로 커다란 소로 변해 버렸고, 그날부터 농부의 집에서 쉬지 못하고 고된 밭일을 해야 했습니다.',
+            text: '그는 그날부터 농부의 집에서 쉬지 못하고 고된 밭일을 해야 했습니다.',
             highlights: [{ text: '고된', kind: 'vocab' }],
           },
           {
             id: 'sf11-s4',
-            text: '너무 힘들어 지난날을 깊이 후회하던 그는, 무를 먹으면 사람으로 돌아온다는 말을 떠올려 밭의 무를 베어 물었습니다.',
+            text: '너무 힘들어 지난날을 깊이 후회하던 그는 무를 먹으면 사람으로 돌아온다는 말을 떠올렸습니다.',
             highlights: [
               { text: '후회', kind: 'vocab' },
               { text: '무', kind: 'keyInfo' },
             ],
+          },
+          {
+            id: 'sf11-s4b',
+            text: '그는 곧장 밭에 있는 무를 베어 물었습니다.',
+            highlights: [],
           },
         ],
       },
@@ -859,7 +900,7 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         ],
         correctAnswer: 'a',
         evidenceSentenceId: 'sf11-s4',
-        hint: '두 번째 문단의 두 번째 문장을 확인해 보세요.',
+        hint: '두 번째 문단에서 다시 사람이 되기 위해 먹은 채소를 확인해 보세요.',
         printFormat: 'checkbox',
       },
       {
@@ -902,7 +943,7 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
           ],
           correctAnswer: 'a',
           evidenceSentenceId: 'sf11-s3',
-          hint: '두 번째 문단 첫 문장에서 밭일을 꾸미는 말을 찾아보세요.',
+          hint: '두 번째 문단에서 밭일을 꾸미는 말을 찾아보세요.',
           printFormat: 'checkbox',
         },
         printFormat: 'tracingGrid',
@@ -954,8 +995,13 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
           },
           {
             id: 'sf12-s2',
-            text: '처음에는 부끄러워 꾹 참다가 얼굴이 노랗게 변하자, 가족들은 괜찮으니 시원하게 뀌라고 다정하게 말했습니다.',
+            text: '며느리는 부끄러워 방귀를 꾹 참다가 얼굴이 노랗게 변했습니다.',
             highlights: [{ text: '부끄러워', kind: 'vocab' }],
+          },
+          {
+            id: 'sf12-s2b',
+            text: '가족들은 괜찮으니 시원하게 뀌라고 다정하게 말해 주었습니다.',
+            highlights: [],
           },
         ],
       },
@@ -965,13 +1011,18 @@ export const KOREAN_FOLKTALES_PART_2: StoryContent[] = [
         sentences: [
           {
             id: 'sf12-s3',
-            text: '하지만 엄청난 바람이 불어 집안 물건이 날아가자 깜짝 놀란 시아버지는 며느리를 친정으로 데려다주려 했습니다.',
+            text: '하지만 엄청난 바람이 불어 집안 물건이 날아가자, 깜짝 놀란 시아버지는 며느리를 친정으로 데려다주려 했습니다.',
             highlights: [{ text: '시아버지', kind: 'keyInfo' }],
           },
           {
             id: 'sf12-s4',
-            text: '길을 가던 중 배 장수가 높은 배나무의 배를 못 따고 애태우는 모습을 보고, 며느리가 힘껏 방귀를 뀌어 배를 와르르 떨어뜨려 주었습니다.',
+            text: '길을 가던 중 높은 배나무의 배를 따지 못해 애태우는 배 장수를 만났습니다.',
             highlights: [{ text: '애태우는', kind: 'vocab' }],
+          },
+          {
+            id: 'sf12-s4b',
+            text: '이를 본 며느리가 힘껏 방귀를 뀌어 배를 와르르 떨어뜨려 주었습니다.',
+            highlights: [],
           },
         ],
       },

@@ -102,7 +102,9 @@ export const HighlightedSentence: React.FC<HighlightedSentenceProps> = ({
           return (
             <mark
               key={idx}
+              className="keyword"
               style={{
+                display: 'inline',
                 backgroundColor: 'transparent',
                 color: 'inherit',
                 ...getSpanStyle(),

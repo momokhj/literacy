@@ -48,7 +48,7 @@ export const ProgressModal: React.FC<ProgressModalProps> = ({
                 나의 학습 기록
               </h2>
               <p className="text-sm tabular-nums" style={{ color: 'var(--text-secondary)' }}>
-                차독 기초 · 전체 {completedCount} / {totalCount} 차시 완료 ({progressPercent}%)
+                천천히 문해력 · 독해 기초편 · 전체 {completedCount} / {totalCount} 차시 완료 ({progressPercent}%)
               </p>
             </div>
           </div>

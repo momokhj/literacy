@@ -67,7 +67,7 @@ export const BasicHallScreen: React.FC<BasicHallScreenProps> = ({
       <section className="space-y-1.5 pb-3" style={{ borderBottom: '1px solid var(--border)' }}>
         <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">독해 기초편</h1>
         <p className="text-sm sm:text-base" style={{ color: 'var(--text-secondary)' }}>
-          차근차근 읽고 이해해요. 대주제를 선택하면 세부 독해 학습을 시작할 수 있습니다.
+          천천히 읽고 이해해요. 대주제를 선택하면 세부 문해력 학습을 시작할 수 있습니다.
         </p>
       </section>
 

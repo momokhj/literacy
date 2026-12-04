@@ -9,13 +9,13 @@ export const FONT_FAMILY_CSS: Record<FontFamilyOption, string> = {
 };
 
 export const LINE_HEIGHT_VALUE: Record<SpacingOption, number> = {
-  normal: 1.65,
-  wide: 2.0,
-  extraWide: 2.4,
+  normal: 1.7,
+  wide: 1.95,
+  extraWide: 2.3,
 };
 
 export const LETTER_SPACING_VALUE: Record<SpacingOption, string> = {
-  normal: '0em',
+  normal: '0px',
   wide: '0.06em',
   extraWide: '0.14em',
 };
@@ -30,7 +30,9 @@ export function getLearningTextStyle(
     fontSize: `${effectivePt}pt`,
     lineHeight: LINE_HEIGHT_VALUE[settings.lineHeight],
     letterSpacing: LETTER_SPACING_VALUE[settings.letterSpacing],
+    wordSpacing: 'normal',
     wordBreak: 'keep-all',
-    overflowWrap: 'anywhere',
+    overflowWrap: 'break-word',
+    lineBreak: 'strict',
   };
 }

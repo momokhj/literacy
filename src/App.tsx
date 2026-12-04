@@ -308,10 +308,10 @@ export default function App() {
               type="button"
               onClick={() => navigateTo({ kind: 'home' })}
               className="flex items-center gap-2 min-h-[44px] px-1 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-              aria-label="차독 메인 홈으로 이동"
+              aria-label="천천히 문해력 메인 홈으로 이동"
             >
               <ChadokLogo size={32} />
-              <span className="text-xl font-bold tracking-tight">차독</span>
+              <span className="text-xl font-bold tracking-tight">천천히 문해력</span>
             </button>
 
             {/* Right: Minimal Icon-First Controls on Home; Compact Controls on Subpages */}
@@ -531,7 +531,7 @@ export default function App() {
             className="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm"
             style={{ color: 'var(--text-secondary)' }}
           >
-            <span>차독 · 차근차근 독해 — 누구나 함께하는 단계별 독해 학습</span>
+            <span>천천히 문해력 — 누구나 함께하는 단계별 문해력 학습</span>
             <span>학습 기록과 교사 설정은 현재 브라우저에만 저장됩니다.</span>
           </div>
         </footer>

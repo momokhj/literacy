@@ -142,8 +142,17 @@ export const ReadingPage: React.FC<ReadingPageProps> = ({
     }
 
     if (kind === 'paragraph') {
+      const effectivePt = Math.max(12, Math.round(settings.fontSizePt * scaleFactor));
+      const useLeftFallback = effectivePt >= 26;
       return (
-        <p key={block.id} className="font-learning px-1" style={passageTextStyle}>
+        <p
+          key={block.id}
+          lang="ko"
+          className={`font-learning reading-passage-paragraph px-1 ${
+            useLeftFallback ? 'reading-passage-left' : ''
+          }`}
+          style={passageTextStyle}
+        >
           {block.sentences.map((sentence, sIdx) => {
             const active = isSentenceActive(sentence.id);
             return (
@@ -153,6 +162,7 @@ export const ReadingPage: React.FC<ReadingPageProps> = ({
                     canIndividualSpeak ? 'cursor-pointer hover:underline decoration-1 underline-offset-4' : ''
                   }`}
                   style={{
+                    display: 'inline',
                     backgroundColor: active ? 'var(--sentence-active-bg)' : 'transparent',
                     outline: active ? '1.5px solid var(--sentence-active-border)' : 'none',
                   }}
@@ -749,10 +759,27 @@ export const ReadingPage: React.FC<ReadingPageProps> = ({
       );
     }
 
+    const isAllParagraphs =
+      lesson.paragraphs.length > 0 && lesson.paragraphs.every((p) => p.kind === 'paragraph');
+    const effectivePt = Math.max(12, Math.round(settings.fontSizePt * scaleFactor));
+    const useLeftFallback = effectivePt >= 26;
+
+    if (isAllParagraphs) {
+      return (
+        <div
+          aria-label="독해 지문"
+          lang="ko"
+          className={`reading-passage ${useLeftFallback ? 'reading-passage-left' : ''}`}
+        >
+          {blocks}
+        </div>
+      );
+    }
+
     return (
       <div
         aria-label="독해 지문"
-        className={lesson.paragraphs.some((p) => p.kind && p.kind !== 'lineByLine') ? 'space-y-3' : 'space-y-1.5'}
+        className={lesson.paragraphs.some((p) => p.kind && p.kind !== 'lineByLine') ? 'space-y-2.5' : 'space-y-1.5'}
       >
         {blocks}
       </div>

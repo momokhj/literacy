@@ -183,6 +183,62 @@ body {
   font-family: var(--font-learning);
 }
 
+/* Editorial Korean book typesetting for prose reading passages (Web & Print) */
+.reading-passage {
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
+  word-spacing: normal;
+}
+
+.reading-passage p {
+  margin: 0 0 0.8em 0;
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
+}
+
+.reading-passage p:last-child {
+  margin-bottom: 0;
+}
+
+.reading-passage-paragraph {
+  text-align: justify;
+  text-align-last: left;
+  text-justify: inter-word;
+  word-break: keep-all;
+  overflow-wrap: break-word;
+  line-break: strict;
+  word-spacing: normal;
+}
+
+.reading-passage strong,
+.reading-passage .keyword,
+.reading-passage-paragraph strong,
+.reading-passage-paragraph .keyword {
+  display: inline;
+}
+
+.reading-passage-left,
+.reading-passage-left p,
+.reading-passage-paragraph.reading-passage-left {
+  text-align: left;
+}
+
+@media (max-width: 440px) {
+  .reading-passage,
+  .reading-passage p,
+  .reading-passage-paragraph {
+    text-align: left;
+  }
+}
+
 /* Clear keyboard focus indicator */
 *:focus-visible {
   outline: 3px solid var(--focus-ring);
@@ -318,9 +374,17 @@ body {
 }
 
 /* =========================================================
-   Dedicated A4 Portrait 2-Page Print CSS (210mm x 297mm)
-   Margins: 12mm all around -> Printable area: 186mm x 273mm
+   Dedicated A4 Portrait Print CSS (210mm x 297mm)
+   @page margins: 12mm all around -> Printable area: 186mm x 273mm
    ========================================================= */
+.print-preview-frame-spread {
+  max-width: 445mm;
+}
+
+.print-preview-frame-single {
+  max-width: 220mm;
+}
+
 .a4-preview-sheet {
   width: 210mm;
   min-height: 297mm;
@@ -350,15 +414,29 @@ body {
 @media print {
   html,
   body {
-    background: #ffffff !important;
-    color: #000000 !important;
     width: auto !important;
     height: auto !important;
+    min-height: 0 !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
+    background: #ffffff !important;
+    color: #000000 !important;
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
+  }
+
+  #root,
+  #root > div {
+    display: block !important;
+    width: auto !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
+    background: #ffffff !important;
   }
 
   .no-print {
@@ -371,47 +449,103 @@ body {
     inset: auto !important;
     width: 100% !important;
     height: auto !important;
+    min-height: 0 !important;
     max-width: none !important;
+    max-height: none !important;
     margin: 0 !important;
     padding: 0 !important;
     overflow: visible !important;
     background: #ffffff !important;
+    transform: none !important;
+  }
+
+  .print-scroll-wrapper {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+    transform: none !important;
+  }
+
+  .print-container {
+    width: 100% !important;
+    max-width: 186mm !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
+    overflow: visible !important;
+    transform: none !important;
   }
 
   .print-pages-stack {
     display: block !important;
+    width: 100% !important;
     gap: 0 !important;
-    padding: 0 !important;
     margin: 0 !important;
+    padding: 0 !important;
+    overflow: visible !important;
     transform: none !important;
   }
 
+  .print-page,
   .a4-preview-sheet {
-    width: 186mm !important;
-    min-height: 272mm !important;
+    display: block !important;
+    width: 100% !important;
+    max-width: 186mm !important;
+    min-height: 0 !important;
     height: auto !important;
-    padding: 0 !important;
+    max-height: none !important;
     margin: 0 auto !important;
+    padding: 0 !important;
+    box-sizing: border-box !important;
     border: none !important;
     box-shadow: none !important;
     border-radius: 0 !important;
+    overflow: visible !important;
     transform: none !important;
     background: #ffffff !important;
     color: #000000 !important;
-  }
-
-  .a4-preview-sheet.a4-enlarged-sheet {
-    min-height: auto !important;
-  }
-
-  .print-page-break-after {
     break-after: page;
     page-break-after: always;
   }
 
+  .print-page:last-child,
+  .a4-preview-sheet:last-child {
+    break-after: auto !important;
+    page-break-after: auto !important;
+  }
+
+  .a4-printable-inner {
+    display: block !important;
+    width: 100% !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .print-page-footer {
+    margin-top: 6mm !important;
+    padding-top: 2mm !important;
+  }
+
+  .question-block,
+  .vocabulary-block,
+  .qr-block,
   .print-avoid-break {
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+
+  .print-table-frame {
+    overflow: visible !important;
+  }
+
+  img,
+  svg {
+    max-width: 100%;
+  }
+
+  .print-artwork-img {
+    object-fit: contain !important;
   }
 
   .print-grayscale,

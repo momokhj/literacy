@@ -32,7 +32,7 @@ export const CompletionView: React.FC<CompletionViewProps> = ({
 
         <div className="space-y-2">
           <p className="text-sm font-bold" style={{ color: 'var(--text-secondary)' }}>
-            차독 기초 · {lesson.themeName} 0{lesson.lessonNumber}. {lesson.title}
+            천천히 문해력 · 독해 기초편 · {lesson.themeName} {String(lesson.lessonNumber).padStart(2, '0')}. {lesson.title}
           </p>
           <h1 id="completion-heading" className="text-2xl sm:text-3xl font-bold tracking-tight">
             오늘도 한 걸음 성장했어요!

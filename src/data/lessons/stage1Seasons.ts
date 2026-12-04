@@ -767,8 +767,13 @@ export const STAGE1_SEASONS_LESSONS: LessonContent[] = [
             highlights: [],
           },
           {
+            id: 'ss5-s4a',
+            text: '작은 눈덩이를 큰 눈덩이 위에 올려놓았습니다.',
+            highlights: [],
+          },
+          {
             id: 'ss5-s4',
-            text: '작은 눈덩이를 큰 눈덩이 위에 올려놓고, 주황색 당근으로 코를 붙이고 나뭇가지로 팔을 달아 귀여운 눈사람을 완성했습니다.',
+            text: '그다음 주황색 당근으로 코를 붙이고 나뭇가지로 팔을 달아 귀여운 눈사람을 완성했습니다.',
             highlights: [
               { text: '당근', kind: 'keyInfo' },
               { text: '나뭇가지', kind: 'keyInfo' },

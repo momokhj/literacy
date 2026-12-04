@@ -42,7 +42,7 @@ export interface TeacherSettings {
 export const DEFAULT_TEACHER_SETTINGS: TeacherSettings = {
   fontFamily: 'gothic',
   fontSizePt: 22,
-  lineHeight: 'wide',
+  lineHeight: 'normal',
   letterSpacing: 'normal',
   highlightStyle: 'boldColor',
   contrastMode: 'default',

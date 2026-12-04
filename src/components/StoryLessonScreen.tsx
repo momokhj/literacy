@@ -259,7 +259,7 @@ export const StoryLessonScreen: React.FC<StoryLessonScreenProps> = ({
             type="button"
             onClick={onGoHome}
             className="cd-btn-ghost min-h-[40px] px-2.5 rounded-lg text-xs sm:text-sm font-bold inline-flex items-center gap-1 whitespace-nowrap cursor-pointer"
-            aria-label="차독 메인 홈으로 이동"
+            aria-label="천천히 문해력 메인 홈으로 이동"
           >
             <Home className="w-4 h-4" aria-hidden="true" />
             <span className="hidden sm:inline">홈</span>
@@ -842,7 +842,7 @@ export const StoryLessonScreen: React.FC<StoryLessonScreenProps> = ({
               ‘{story.title}’ A4 2페이지 인쇄 학습지
             </h2>
             <p className="text-sm leading-relaxed" style={{ color: 'var(--text-secondary)' }}>
-              기존 차독과 동일한 A4 세로 2페이지 구성으로 출력되며, 영상 플레이어는 인쇄되지 않습니다.
+              독해 기초편과 동일한 A4 세로 2페이지 구성으로 출력되며, 영상 플레이어는 인쇄되지 않습니다.
             </p>
           </div>
 

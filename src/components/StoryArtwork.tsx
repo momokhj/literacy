@@ -119,7 +119,7 @@ export const StoryArtwork: React.FC<StoryArtworkProps> = ({
       alt={alt}
       referrerPolicy="no-referrer"
       onError={() => setImgError(true)}
-      className={`object-cover block ${className}`}
+      className={`${forPrint ? 'object-contain print-artwork-img' : 'object-cover'} block ${className}`}
       style={style}
     />
   );

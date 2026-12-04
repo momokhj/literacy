@@ -6,6 +6,7 @@ import { playFeedbackSound } from '../utils/sound';
 import { VisualSymbol } from './VisualSymbols';
 import { WorkbookColoring } from './WorkbookColoring';
 import { WorkbookWriting } from './WorkbookWriting';
+import { WordPictureMatchQuestion } from './WordPictureMatchQuestion';
 import { GradeMarkKind, HandDrawnGradeMark } from './HandDrawnGradeMark';
 
 interface WorkbookQuestionItemProps {
@@ -60,7 +61,6 @@ export const WorkbookQuestionItem: React.FC<WorkbookQuestionItemProps> = ({
     }
     return '';
   });
-  const [activeMatchWordId, setActiveMatchWordId] = useState<string | null>(null);
   const [matchedPairs, setMatchedPairs] = useState<Record<string, string>>(() => {
     if (question.type === 'wordPictureMatch' && savedAnswer?.selectedValue) {
       try {
@@ -102,7 +102,6 @@ export const WorkbookQuestionItem: React.FC<WorkbookQuestionItemProps> = ({
       setSelectedId(null);
       setSelectedOrder([]);
       setWordInputText('');
-      setActiveMatchWordId(null);
       setMatchedPairs({});
       setFeedback(null);
       setHintTriggered(false);
@@ -182,19 +181,10 @@ export const WorkbookQuestionItem: React.FC<WorkbookQuestionItemProps> = ({
     commitObjectiveResult(isCorrect, cleaned);
   };
 
-  const handleSelectMatchTarget = (targetPairId: string) => {
+  const handleChangeMatches = (next: Record<string, string>) => {
     onActivate();
-    if (!activeMatchWordId || !question.matchPairs) return;
-    const next: Record<string, string> = {};
-    // Remove any existing link that pointed to targetPairId
-    Object.entries(matchedPairs).forEach(([wordId, targetId]) => {
-      if (targetId !== targetPairId && wordId !== activeMatchWordId) {
-        next[wordId] = targetId;
-      }
-    });
-    next[activeMatchWordId] = targetPairId;
     setMatchedPairs(next);
-    setActiveMatchWordId(null);
+    if (!question.matchPairs) return;
 
     if (Object.keys(next).length === question.matchPairs.length) {
       const isCorrect = question.matchPairs.every((pair) => next[pair.id] === pair.id);
@@ -202,6 +192,11 @@ export const WorkbookQuestionItem: React.FC<WorkbookQuestionItemProps> = ({
     } else {
       setFeedback(null);
     }
+  };
+
+  const handleResetMatches = () => {
+    setMatchedPairs({});
+    setFeedback(null);
   };
 
   const handleActivityComplete = (res: {
@@ -645,133 +640,21 @@ export const WorkbookQuestionItem: React.FC<WorkbookQuestionItemProps> = ({
         </div>
       )}
 
-      {/* Word-Picture / Information Matching Question (정보 연결하기) */}
+      {/* Word-Picture / Information Matching Question (선 잇기) */}
       {question.type === 'wordPictureMatch' && question.matchPairs && question.matchPairs.length > 0 && (
-        <div className="pl-3 pt-1 space-y-2.5">
-          <p className="text-xs font-medium" style={{ color: 'var(--text-secondary)' }}>
-            왼쪽 낱말을 먼저 누른 뒤, 알맞은 오른쪽 그림·정보를 눌러 짝을 이어 보세요.
-          </p>
-          <div className="grid grid-cols-2 gap-3">
-            {/* Left Column: Words */}
-            <div className="space-y-2">
-              {question.matchPairs.map((pair, pIdx) => {
-                const isPicking = activeMatchWordId === pair.id;
-                const linkedTargetId = matchedPairs[pair.id];
-                const badgeNum = linkedTargetId ? pIdx + 1 : null;
-                return (
-                  <button
-                    key={`mw-${pair.id}`}
-                    type="button"
-                    aria-pressed={isPicking}
-                    onClick={() => {
-                      onActivate();
-                      setActiveMatchWordId(isPicking ? null : pair.id);
-                      if (canIndividualSpeak) {
-                        onSpeakText(pair.word, `mw-${question.id}-${pair.id}`);
-                      }
-                    }}
-                    className="w-full min-h-[54px] px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-left transition-colors cursor-pointer"
-                    style={{
-                      backgroundColor: isPicking
-                        ? 'var(--bg-yellow)'
-                        : linkedTargetId
-                          ? 'var(--bg-sage)'
-                          : 'var(--bg-subtle)',
-                      border: isPicking
-                        ? '2px solid var(--accent)'
-                        : linkedTargetId
-                          ? '1.5px solid var(--accent)'
-                          : '1px solid var(--border)',
-                      color: 'var(--text-primary)',
-                    }}
-                  >
-                    <span className="font-learning font-bold" style={optionStyle}>
-                      {pair.word}
-                    </span>
-                    <span
-                      className="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-bold shrink-0 tabular-nums"
-                      style={{
-                        backgroundColor: badgeNum ? 'var(--accent)' : 'var(--bg-surface)',
-                        color: badgeNum ? 'var(--accent-fg)' : 'var(--text-muted)',
-                        border: '1.5px solid var(--border-strong)',
-                      }}
-                    >
-                      {badgeNum ?? pIdx + 1}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Right Column: Reversed/Shifted Targets for Genuine Matching */}
-            <div className="space-y-2">
-              {[...question.matchPairs].reverse().map((target) => {
-                const linkedWordIdx = question.matchPairs!.findIndex(
-                  (w) => matchedPairs[w.id] === target.id
-                );
-                const isLinked = linkedWordIdx >= 0;
-                return (
-                  <button
-                    key={`mt-${target.id}`}
-                    type="button"
-                    onClick={() => handleSelectMatchTarget(target.id)}
-                    className="w-full min-h-[54px] px-3 py-1.5 rounded-xl flex items-center gap-2.5 text-left transition-colors cursor-pointer"
-                    style={{
-                      backgroundColor: isLinked
-                        ? 'var(--bg-sage)'
-                        : activeMatchWordId
-                          ? 'var(--bg-surface)'
-                          : 'var(--bg-subtle)',
-                      border: isLinked
-                        ? '1.5px solid var(--accent)'
-                        : activeMatchWordId
-                          ? '1.5px dashed var(--accent)'
-                          : '1px solid var(--border)',
-                      color: 'var(--text-primary)',
-                    }}
-                  >
-                    <span
-                      className="w-6 h-6 rounded-full inline-flex items-center justify-center text-xs font-bold shrink-0 tabular-nums"
-                      style={{
-                        backgroundColor: isLinked ? 'var(--accent)' : 'var(--bg-surface)',
-                        color: isLinked ? 'var(--accent-fg)' : 'var(--text-muted)',
-                        border: '1.5px solid var(--border-strong)',
-                      }}
-                    >
-                      {isLinked ? linkedWordIdx + 1 : ''}
-                    </span>
-                    {settings.showOptionImages && target.imageId && (
-                      <VisualSymbol
-                        symbolId={target.imageId}
-                        alt={target.imageAlt}
-                        size={compact ? 36 : 44}
-                        className="shrink-0"
-                      />
-                    )}
-                    <span className="font-learning text-sm font-medium flex-1 min-w-0" style={optionStyle}>
-                      {target.imageAlt}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
-          {Object.keys(matchedPairs).length > 0 && (
-            <button
-              type="button"
-              onClick={() => {
-                setMatchedPairs({});
-                setActiveMatchWordId(null);
-                setFeedback(null);
-              }}
-              className="cd-btn-secondary min-h-[34px] px-2.5 rounded-lg text-xs font-bold inline-flex items-center gap-1 cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              다시 연결하기
-            </button>
-          )}
-        </div>
+        <WordPictureMatchQuestion
+          questionId={question.id}
+          matchPairs={question.matchPairs}
+          matchedPairs={matchedPairs}
+          settings={settings}
+          optionStyle={optionStyle}
+          compact={compact}
+          canIndividualSpeak={canIndividualSpeak}
+          onActivate={onActivate}
+          onSpeakText={onSpeakText}
+          onChangeMatches={handleChangeMatches}
+          onResetMatches={handleResetMatches}
+        />
       )}
 
       {/* Coloring Question */}

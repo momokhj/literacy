@@ -4,17 +4,20 @@ import QRCode from 'qrcode';
 interface QrCodeSvgProps {
   url: string;
   size?: number;
+  physicalSizeMm?: number;
   alt?: string;
   className?: string;
 }
 
 /**
  * Renders a real, scannable QR code image generated locally via the `qrcode` library.
- * Uses a data URL image so it renders reliably both on screen and in A4 print sheets.
+ * Generates a high-DPI PNG data URL with a crisp quiet zone so smartphone cameras
+ * scan it reliably both on screen and when printed on A4 paper (>= 20mm x 20mm).
  */
 export const QrCodeSvg: React.FC<QrCodeSvgProps> = ({
   url,
-  size = 64,
+  size = 84,
+  physicalSizeMm,
   alt = '동화 영상 바로가기 QR코드',
   className = '',
 }) => {
@@ -28,8 +31,8 @@ export const QrCodeSvg: React.FC<QrCodeSvgProps> = ({
     }
 
     QRCode.toDataURL(url, {
-      margin: 1,
-      width: Math.max(128, size * 2),
+      margin: 2,
+      width: Math.max(256, size * 3),
       errorCorrectionLevel: 'M',
       color: {
         dark: '#000000',
@@ -52,11 +55,15 @@ export const QrCodeSvg: React.FC<QrCodeSvgProps> = ({
     };
   }, [url, size]);
 
+  const dimensionStyle: React.CSSProperties = physicalSizeMm
+    ? { width: `${physicalSizeMm}mm`, height: `${physicalSizeMm}mm` }
+    : { width: size, height: size };
+
   if (!dataUrl) {
     return (
       <div
         className={`flex items-center justify-center rounded border border-neutral-300 bg-white text-[10px] text-neutral-500 ${className}`}
-        style={{ width: size, height: size }}
+        style={dimensionStyle}
         aria-label={alt}
       >
         QR
@@ -68,10 +75,8 @@ export const QrCodeSvg: React.FC<QrCodeSvgProps> = ({
     <img
       src={dataUrl}
       alt={alt}
-      width={size}
-      height={size}
       className={`block bg-white ${className}`}
-      style={{ width: size, height: size, imageRendering: 'pixelated' }}
+      style={{ ...dimensionStyle, objectFit: 'contain', imageRendering: 'pixelated' }}
     />
   );
 };

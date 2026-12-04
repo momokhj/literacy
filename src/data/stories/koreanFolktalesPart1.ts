@@ -38,7 +38,12 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
           },
           {
             id: 'sf01-s3',
-            text: '하지만 오누이는 문틈으로 털북숭이 손을 보고 호랑이인 줄 알아채어 뒷문으로 재빨리 도망쳤습니다.',
+            text: '하지만 오누이는 문틈으로 털북숭이 손을 보고 호랑이인 줄 알아챘습니다.',
+            highlights: [],
+          },
+          {
+            id: 'sf01-s3b',
+            text: '오누이는 곧장 뒷문으로 재빨리 도망쳤습니다.',
             highlights: [{ text: '도망', kind: 'keyInfo' }],
           },
         ],
@@ -65,11 +70,13 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
         sentences: [
           {
             id: 'sf01-s6',
-            text: '하늘에 올라간 누이는 밤을 무서워하는 동생을 위해 자신이 달님이 되고, 동생은 밝은 해님이 되어 세상을 비추었답니다.',
-            highlights: [
-              { text: '달님', kind: 'keyInfo' },
-              { text: '해님', kind: 'keyInfo' },
-            ],
+            text: '하늘에 올라간 누이는 밤을 무서워하는 동생을 위해 자신이 달님이 되었습니다.',
+            highlights: [{ text: '달님', kind: 'keyInfo' }],
+          },
+          {
+            id: 'sf01-s7',
+            text: '동생은 밝은 해님이 되어 세상을 환하게 비추었답니다.',
+            highlights: [{ text: '해님', kind: 'keyInfo' }],
           },
         ],
       },
@@ -115,7 +122,7 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
         ],
         correctAnswer: 'a',
         evidenceSentenceId: 'sf01-s3',
-        hint: '첫 번째 문단의 마지막 문장을 다시 읽어 보세요.',
+        hint: '첫 번째 문단에서 오누이가 호랑이를 알아챈 문장을 다시 읽어 보세요.',
         printFormat: 'checkbox',
       },
       {
@@ -148,7 +155,7 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
         ],
         correctAnswer: 'a',
         evidenceSentenceId: 'sf01-s6',
-        hint: '누이는 밤을 무서워하는 동생을 위해 무엇이 되었는지 마지막 문장을 보세요.',
+        hint: '누이는 밤을 무서워하는 동생을 위해 무엇이 되었는지 마지막 문단을 보세요.',
         printFormat: 'pictureCheckbox',
       },
       {
@@ -257,13 +264,28 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
         kind: 'paragraph',
         sentences: [
           {
-            id: 'sf02-s5',
-            text: '흥부가 박씨를 심어 자란 커다란 박을 타자 쌀과 보물이 가득 쏟아져 나와 이웃과 함께 나누며 행복하게 살았습니다.',
+            id: 'sf02-s5a',
+            text: '흥부는 박씨를 심고 정성껏 돌보았습니다.',
+            highlights: [{ text: '박씨', kind: 'keyInfo' }],
+          },
+          {
+            id: 'sf02-s5b',
+            text: '커다랗게 자란 박을 타자 그 안에서 쌀과 보물이 쏟아져 나왔습니다.',
             highlights: [{ text: '보물', kind: 'vocab' }],
           },
           {
+            id: 'sf02-s5',
+            text: '흥부는 이를 이웃과 나누며 행복하게 살았습니다.',
+            highlights: [],
+          },
+          {
+            id: 'sf02-s6a',
+            text: '이 소식을 들은 놀부는 욕심을 부려 제비 다리를 일부러 다치게 했습니다.',
+            highlights: [],
+          },
+          {
             id: 'sf02-s6',
-            text: '이 소식을 듣고 욕심을 부려 제비 다리를 일부러 다치게 한 놀부는 크게 뉘우치고 착한 사람이 되기로 다짐했습니다.',
+            text: '결국 큰 벌을 받은 놀부는 자신의 잘못을 깊이 뉘우치고 착한 사람이 되기로 다짐했습니다.',
             highlights: [{ text: '뉘우치고', kind: 'keyInfo' }],
           },
         ],
@@ -343,7 +365,7 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
         ],
         correctAnswer: 'X',
         evidenceSentenceId: 'sf02-s5',
-        hint: '세 번째 문단 첫 문장에서 흥부가 이웃과 어떻게 지냈는지 확인해 보세요.',
+        hint: '세 번째 문단에서 흥부가 이웃과 어떻게 지냈는지 확인해 보세요.',
         printFormat: 'oxChoice',
       },
       {
@@ -540,7 +562,7 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
           { id: 'a', label: '거짓말하지 않는 착하고 바른 마음에 감동해서' },
           { id: 'b', label: '나무꾼이 노래를 아주 잘 불러서' },
           { id: 'c', label: '연못에 도끼를 둘 자리가 부족해서' },
-          { id: 'd', label: '나무꾼이 큰소리로 부탁해서' },
+          { id: 'd', label: '나무꾼이 큰 소리로 부탁해서' },
           { id: 'e', label: '쇠도끼가 너무 무거워서' },
         ],
         correctAnswer: 'a',
@@ -623,7 +645,7 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
           },
           {
             id: 'sf04-s4',
-            text: '하지만 토끼는 당황하지 않고 침착하게 지혜를 발휘해 간을 숲속 바위에 꺼내 두고 왔다고 말했습니다.',
+            text: '하지만 토끼는 당황하지 않고 침착하게 지혜를 내어, 간을 숲속 바위에 꺼내 두고 왔다고 말했습니다.',
             highlights: [
               { text: '침착하게', kind: 'vocab' },
               { text: '지혜', kind: 'vocab' },
@@ -787,9 +809,14 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
             highlights: [{ text: '호랑이', kind: 'keyInfo' }],
           },
           {
-            id: 'sf05-s2',
-            text: '한 집 창밖에서 귀를 기울이니 방 안에서 아기가 크게 울고 있었고, 어머니가 “울지 마, 호랑이가 온다.” 하고 달랬습니다.',
+            id: 'sf05-s2a',
+            text: '한 집 창밖에서 귀를 기울이니 방 안에서 아기가 크게 울고 있었습니다.',
             highlights: [{ text: '아기', kind: 'keyInfo' }],
+          },
+          {
+            id: 'sf05-s2',
+            text: '어머니는 “울지 마, 호랑이가 온다.” 하며 아기를 달랬습니다.',
+            highlights: [],
           },
         ],
       },
@@ -798,8 +825,13 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
         kind: 'paragraph',
         sentences: [
           {
+            id: 'sf05-s3a',
+            text: '하지만 아기는 울음을 그치지 않았습니다.',
+            highlights: [],
+          },
+          {
             id: 'sf05-s3',
-            text: '하지만 아기는 울음을 그치지 않았습니다. 그러자 어머니가 “자, 여기 맛있는 곶감 줄게.” 하고 말하자 아기가 뚝 울음을 그쳤습니다.',
+            text: '어머니가 “자, 여기 맛있는 곶감 줄게.” 하고 달래자, 아기는 그제야 울음을 뚝 그쳤습니다.',
             highlights: [{ text: '곶감', kind: 'vocab' }],
           },
           {
@@ -873,7 +905,7 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
         simplePrompt: '호랑이는 왜 곶감을 무서워했나요?',
         options: [
           { id: 'a', label: '호랑이 말에는 계속 울던 아기가 곶감 말에 바로 울음을 그쳐서' },
-          { id: 'b', label: '곶감이 호랑이에게 큰소리로 꾸짖어서' },
+          { id: 'b', label: '곶감이 호랑이에게 큰 소리로 꾸짖어서' },
           { id: 'c', label: '곶감이 하늘에서 번개처럼 떨어져서' },
           { id: 'd', label: '마을 사람들이 곶감을 들고 쫓아와서' },
           { id: 'e', label: '곶감의 크기가 집만큼 커 보여서' },
@@ -960,9 +992,14 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
             highlights: [{ text: '노래', kind: 'keyInfo' }],
           },
           {
-            id: 'sf06-s2',
-            text: '어느 날 산에서 날이 저물어 빈집에 머물게 된 할아버지는 무서움을 잊으려고 신나게 노래를 불렀습니다.',
+            id: 'sf06-s1b',
+            text: '어느 날, 할아버지는 산에서 날이 저물어 빈집에 머물게 되었습니다.',
             highlights: [{ text: '빈집', kind: 'keyInfo' }],
+          },
+          {
+            id: 'sf06-s2',
+            text: '할아버지는 무서움을 잊으려고 빈집에서 신나게 노래를 불렀습니다.',
+            highlights: [],
           },
         ],
       },
@@ -990,9 +1027,14 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
         kind: 'paragraph',
         sentences: [
           {
-            id: 'sf06-s5',
-            text: '하지만 이 이야기를 듣고 보물만 탐내어 거짓으로 따라 한 욕심쟁이 영감은 오히려 혹을 하나 더 얻고 말았답니다.',
+            id: 'sf06-s5a',
+            text: '이 이야기를 들은 욕심쟁이 영감은 보물만 탐내어 거짓으로 따라 했습니다.',
             highlights: [{ text: '욕심쟁이 영감', kind: 'keyInfo' }],
+          },
+          {
+            id: 'sf06-s5',
+            text: '결국 욕심쟁이 영감은 보물 대신 혹을 하나 더 얻고 말았답니다.',
+            highlights: [],
           },
         ],
       },
@@ -1037,7 +1079,7 @@ export const KOREAN_FOLKTALES_PART_1: StoryContent[] = [
         ],
         correctAnswer: 'a',
         evidenceSentenceId: 'sf06-s2',
-        hint: '첫 번째 문단의 두 번째 문장을 읽어 보세요.',
+        hint: '첫 번째 문단의 마지막 문장을 읽어 보세요.',
         printFormat: 'pictureCheckbox',
       },
       {

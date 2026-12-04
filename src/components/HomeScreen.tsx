@@ -22,29 +22,24 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
       {/* 2. Brand Introduction Area (Natural on ivory background, no outer box) */}
       <section
         className="text-center space-y-2.5 max-w-xl mx-auto px-2"
-        aria-labelledby="chadok-brand-heading"
+        aria-labelledby="brand-heading"
       >
-        <div className="space-y-1">
-          <h1
-            id="chadok-brand-heading"
-            className="text-4xl sm:text-5xl font-bold tracking-tight"
-          >
-            차독
-          </h1>
+        <h1
+          id="brand-heading"
+          className="text-4xl sm:text-5xl font-bold tracking-tight"
+        >
+          천천히 문해력
+        </h1>
+
+        <div className="space-y-1 pt-0.5">
           <p
-            className="text-base sm:text-lg font-bold tracking-wide"
+            className="text-base sm:text-xl font-bold"
             style={{ color: 'var(--highlight-color)' }}
           >
-            차근차근 독해
-          </p>
-        </div>
-
-        <div className="space-y-0.5 pt-1">
-          <p className="text-base sm:text-xl font-semibold" style={{ color: 'var(--text-primary)' }}>
             나의 속도로 키우는 읽기와 이해의 힘
           </p>
           <p className="text-sm sm:text-base" style={{ color: 'var(--text-secondary)' }}>
-            누구나 함께하는 단계별 독해 학습
+            누구나 함께하는 단계별 문해력 학습
           </p>
         </div>
       </section>
@@ -88,7 +83,7 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({
                 className="text-base sm:text-lg font-medium"
                 style={{ color: 'var(--text-secondary)' }}
               >
-                차근차근 읽고 이해해요.
+                천천히 읽고 이해해요.
               </p>
             </div>
 
